@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCU timeline</title>
+<meta name="description" content="A cinematic MCU watch-order guide: every film, series and side quest on one glowing timeline, with a watched tracker.">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120a06'/%3E%3Cpath d='M3 21 29 11' stroke='%23ff7a18' stroke-width='5' stroke-linecap='round' opacity='.45'/%3E%3Cpath d='M3 21 29 11' stroke='%23ffe0a0' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='13' r='4' fill='%23fff3d6'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A dark, cinematic MCU watch-order guide that follows a personal MCU 3.0 watch tracker, with side quests such as Agents of S.H.I.E.L.D. and the Netflix Defenders shows branching off the main line. A glowing braided energy line grows as you swipe or scroll, lighting up title cards in watch order or release order. A second Posters view works like a streaming app: a big poster and title on top with Details and Watch first buttons, and the timeline as a selector strip at the bottom. Includes search, phase and type filters, a watched tracker and a page for each title. Similar to an MCU watch-order guide or a Netflix-style browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* animations are on unless they were turned off on the About page */
+{ let m = null; try { m = JSON.parse(localStorage.getItem("mcu-motion")); } catch (e) {}
+  if (m === "off") document.documentElement.classList.add("calm"); }
+</script>
+<style>
+:root{color-scheme:dark;--bg:#060607;--ink:#f5efe7;--dim:#b3a79b;--fire:#ff7a18;--hot:#ffc24d;--panel:#120d0b;--top:112px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+a{color:var(--hot)}
+#stage{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(90vmax 60vmax at 62% 58%,#1c0e06 0%,#0c0807 42%,#050506 100%)}
+#world{position:absolute;left:0;top:0;will-change:transform;z-index:2}
+#fx,#glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+#top{position:fixed;top:0;left:0;right:0;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px 14px;background:linear-gradient(#060607 72%,#06060700)}
+.brand{font:600 28px/1 Oswald,Impact,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;letter-spacing:.01em}
+.brand span{color:var(--hot)}
+#top nav{display:flex;gap:4px;order:3;width:100%}
+#top nav button{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:none;color:var(--dim);cursor:pointer;font-weight:500}
+#top nav button[aria-current=page]{background:#2a160a;color:#ffd7a8}
+.seg{display:flex;border:1px solid #ff9a3c80;border-radius:99px;padding:2px;background:#120a06}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--dim);cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:#ff8a1f;color:#1a0d05}
+@media(min-width:760px){#top nav{order:0;width:auto}.brand{margin-right:0}.seg{margin-left:auto}}
+
+.tile{display:flex;flex-direction:column;justify-content:flex-end;padding:0;border:2px solid #ffb347;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;background:#1a1210;box-shadow:0 0 0 1px #ff7a18,0 0 16px 2px #ff6a00a8,0 0 40px 4px #ff4d0038}
+.tile .art{position:absolute;inset:0;background:radial-gradient(70% 45% at 70% 22%,#ffffff30,#fff0 70%),linear-gradient(165deg,var(--c1),var(--c2))}
+.tile .art::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 35%,#000000d6)}
+.tile .ring{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;right:-14%;top:12%;border:2px solid #ffffff38}
+.tile .t,.tile .y{position:relative;padding:0 10px}
+.tile .t{font:600 var(--ts,16px)/1.12 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;overflow-wrap:break-word}
+.tile .y{font-size:13px;color:#ffd7a8;padding-bottom:9px;padding-top:3px}
+.tile .k{position:absolute;top:8px;left:8px;font-size:13px;line-height:1;padding:4px 7px;border-radius:99px;background:#000000a6;color:#ffd7a8}
+.tile.tv{border-style:dashed}
+.tile .w{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:#ff8a1f;color:#1a0d05;font-size:14px;font-weight:700;display:none;place-items:center}
+.tile.seen .w{display:grid}
+
+.card{position:absolute;opacity:0;transform:scale(.82);transition:opacity .45s ease,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.card.lit{opacity:1;transform:none;pointer-events:auto}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 34px 6px #ffd38a;opacity:0;pointer-events:none}
+.card.flash::after{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+:root[data-q="0"] .tile{box-shadow:0 0 0 1px #ff7a18,0 0 12px 1px #ff6a0099}
+:root[data-q="0"] .card{transition:opacity .4s ease}
+:root[data-q="0"] .card .ring{display:none}
+.card:hover{transform:translateY(-3px) scale(1.03)}
+.tile:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.hud{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:30px 20px 18px;background:linear-gradient(#06060700,#060607e8 60%);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none}
+.hud .now{font:600 clamp(22px,4vw,34px)/1 Oswald,Impact,sans-serif;color:var(--hot)}
+.hud .now small{display:block;font:500 14px/1.4 Inter,sans-serif;color:var(--dim);margin-top:6px}
+.ctl{display:flex;gap:8px;pointer-events:auto}
+.hud button{min-height:44px;min-width:44px;padding:0 16px;font-size:16px;border-radius:99px;border:1px solid #ff9a3c;background:#1b0f08;color:#ffd7a8;cursor:pointer;font-weight:500;white-space:nowrap}
+.hud button:hover{background:#2a160a}
+.hud button:disabled{opacity:.4;cursor:default}
+#next.nudge{animation:nudge 1.6s ease-in-out 3s infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 #ff7a1800}50%{box-shadow:0 0 0 6px #ff7a1855}}
+body:not(.v-timeline) .hud{display:none}
+
+.page{position:fixed;left:0;right:0;bottom:0;top:var(--top);z-index:6;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(80vmax 50vmax at 80% 0%,#1a0c05 0%,#060607 60%)}
+.page[hidden]{display:none}
+.wrap{max-width:1240px;margin:0 auto;padding:8px 16px 56px}
+.page h1,.page h2{font:600 clamp(32px,5vw,48px)/1.05 Oswald,Impact,sans-serif;margin:8px 0 14px}
+.page h2.sub{font:600 22px/1.2 Oswald,Impact,sans-serif;margin:26px 0 10px}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:var(--dim);font-size:15px}
+.bar{flex:1;max-width:360px;height:8px;border-radius:99px;background:#2a1a10;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a00,#ffc24d);border-radius:99px}
+#q{width:100%;max-width:560px;min-height:48px;padding:0 16px;font-size:16px;border-radius:12px;border:1px solid #ff9a3c80;background:#140c08;margin:0 0 12px}
+#q::placeholder{color:#8f847a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chips span{align-self:center;color:var(--dim);font-size:14px;min-width:4.5em}
+.chips button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #ff9a3c60;background:#140c08;color:var(--dim);cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{background:#2a160a;border-color:#ffb347;color:#ffd7a8}
+.count{color:var(--dim);font-size:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.gc{position:relative;animation:pop .45s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(min(var(--i,0),16) * 20ms)}
+:root.calm{.gc{animation-duration:.01s}}
+.gcard{position:relative;width:100%;aspect-ratio:2/3;--ts:16px}
+.gcard .num{position:absolute;top:8px;right:8px;font-size:13px;line-height:1;padding:4px 7px;border-radius:99px;background:#000000a6;color:#ffd7a8}
+.gcard .y{padding-right:52px}
+.wbtn{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:50%;border:1px solid #ffb34799;background:#000000b0;color:#ffd7a8;font-size:18px;font-weight:700;cursor:pointer}
+.wbtn[aria-pressed=true]{background:#ff8a1f;color:#1a0d05;border-color:#ffb347}
+.empty{color:var(--dim);padding:30px 0}
+
+.tp{max-width:1040px;margin:0 auto;padding:8px 16px 56px}
+.back{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #ff9a3c80;background:#140c08;color:#ffd7a8;cursor:pointer;margin:4px 0 16px}
+.tp-grid{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.tp-grid{grid-template-columns:300px minmax(0,1fr)}}
+.poster{position:relative;width:min(260px,100%);aspect-ratio:2/3;border-radius:16px;overflow:hidden;border:2px solid #ffb347;box-shadow:0 0 0 1px #ff7a18,0 0 30px 4px #ff6a0070;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:radial-gradient(70% 45% at 70% 22%,#ffffff30,#fff0 70%),linear-gradient(165deg,var(--c1),var(--c2))}
+@media(min-width:760px){.poster{width:100%}}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000000c8)}
+.poster .ring{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-18%;top:8%;border:2px solid #ffffff38}
+.poster b,.poster small{position:relative;z-index:1}
+.poster b{font:600 26px/1.08 Oswald,Impact,sans-serif;text-transform:uppercase}
+.poster small{color:#ffd7a8;font-size:13px;margin-top:6px}
+.tp h1{text-transform:uppercase;margin-top:0}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0 0 18px}
+.facts dt{color:var(--dim);font-size:14px;padding-top:2px}
+.facts dd{margin:0}
+.syn{font-size:18px;max-width:62ch;margin:0 0 20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts button,.pn button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ff9a3c;background:#1b0f08;color:#ffd7a8;cursor:pointer;font-weight:500}
+.acts button[aria-pressed=true]{background:#ff8a1f;color:#1a0d05}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #ff9a3c80;background:#1d120c;cursor:pointer;text-align:left;font-size:15px}
+.links button small{display:block;color:var(--dim);font-size:13px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:30px;flex-wrap:wrap}
+.pn button{max-width:100%;text-align:left}
+.about{max-width:720px}
+.about p,.about li{font-size:17px}
+.about li{margin-bottom:8px}
+.note{color:#8f847a;font-size:14px}
+
+/* posters view: big poster on top, the timeline as a selector strip below */
+.pv{display:flex;flex-direction:column;overflow:hidden;background:#060607}
+#pfx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.hbg{position:absolute;inset:0;z-index:0;background:radial-gradient(60% 70% at 78% 30%,#ffffff22,#fff0 70%),linear-gradient(120deg,var(--c1),var(--c2))}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060607f0 0%,#060607b0 38%,#06060720 75%),linear-gradient(#06060700 45%,#060607 100%)}
+.hbg .ring{position:absolute;border-radius:50%;border:2px solid #ffffff26;animation:drift 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{to{transform:translate(-5vmin,4vmin) scale(1.14)}}
+.hbg .r2{animation-duration:11s;animation-direction:alternate-reverse}
+.hbg .r1{width:70vmin;aspect-ratio:1;right:-12vmin;top:-14vmin}
+.hbg .r2{width:40vmin;aspect-ratio:1;right:18vmin;top:22vmin;border-color:#ffb34740}
+@keyframes fadein{from{opacity:.25}to{opacity:1}}
+.hin{position:relative;z-index:2;width:100%;max-width:1240px;margin:auto auto 0;max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ff9a3c66 transparent;padding:24px 16px 18px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.htxt{max-width:640px;align-self:end}
+.htxt.swap>*{animation:focusin .5s cubic-bezier(.2,.8,.2,1) both}
+.htxt.swap>:nth-child(2){animation-delay:.05s}.htxt.swap>:nth-child(3){animation-delay:.1s}.htxt.swap>:nth-child(4){animation-delay:.15s}.htxt.swap>:nth-child(5){animation-delay:.2s}
+/* the details page: text rises in, staggered, once the poster has landed */
+.tpinfo.swap>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.tpinfo.swap>:nth-child(2){animation-delay:.04s}.tpinfo.swap>:nth-child(3){animation-delay:.08s}.tpinfo.swap>:nth-child(4){animation-delay:.12s}.tpinfo.swap>:nth-child(5){animation-delay:.16s}.tpinfo.swap>:nth-child(6){animation-delay:.2s}.tpinfo.swap>:nth-child(7){animation-delay:.24s}.tpinfo.swap>:nth-child(n+8){animation-delay:.28s}
+.tpinfo.late>*{animation-delay:calc(.34s + var(--n,0) * 60ms)!important}
+/* marking as watched: the fill sweeps across the button, the button kicks and a
+   ring runs out from it; sparks() adds the embers */
+@keyframes seenpop{0%{transform:scale(1)}30%{transform:scale(.93)}62%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes ringout{from{opacity:.9;box-shadow:0 0 0 0 #ffc24d}to{opacity:0;box-shadow:0 0 0 20px #ff7a1800}}
+.seenpop{animation:seenpop .55s cubic-bezier(.3,1.3,.4,1)}
+.seenpop.on::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:ringout .75s ease-out both}
+.spark{position:fixed;z-index:20;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;background:#ffe0a0;box-shadow:0 0 8px 2px #ff7a18}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hposter{transition:transform .25s ease;transform-style:preserve-3d}
+.hposter.swap{animation:posterin .6s cubic-bezier(.2,1,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.hmeta{color:#ffd7a8;font-size:15px;margin:0 0 6px}
+.hero h1{font:600 clamp(28px,min(7vw,7.5vh),64px)/1.02 Oswald,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
+.hsyn{font-size:17px;margin:0 0 16px;max-width:56ch}
+.pre{margin-top:16px}
+.pre > span{display:block;color:var(--dim);font-size:14px;margin-bottom:8px}
+.hposter{display:none}
+@media(min-width:900px){.hin{grid-template-columns:minmax(0,1fr) auto;align-items:end}.hposter{display:flex;width:clamp(110px,calc((100vh - var(--top) - 340px) * .62),240px);padding:14px;justify-self:end}}
+@media(min-width:900px) and (max-height:560px){.hin{grid-template-columns:minmax(0,1fr)}.hposter{display:none}}
+.hposter{container-type:inline-size}.hposter b{font-size:clamp(13px,11cqw,26px)}.hposter small{font-size:clamp(10px,5.4cqw,13px)}
+.dock{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:6px;padding:26px 6px 4px}
+.dnav{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #ff9a3c;background:#1b0f08;color:#ffd7a8;font-size:20px;cursor:pointer}
+.strip{flex:1;cursor:grab;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.track{position:relative;display:flex;gap:16px;width:max-content;padding:22px calc(50% - 48px) 52px}
+.si{position:relative;flex:none;scroll-snap-align:center}
+.si .ph{position:absolute;bottom:calc(100% + 4px);left:0;white-space:nowrap;font-size:13px;color:var(--hot)}
+.sc{position:relative;width:96px;height:140px;--ts:13.5px;opacity:.72;transform:scale(.92);transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s ease;box-shadow:0 0 0 1px #ff7a1880}
+.sc:hover{opacity:1;transform:translateY(-6px) scale(.98)}
+.sc .t{font-size:13.5px}
+.sc[aria-selected=true]{opacity:1;transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 2px #ffe0a0,0 0 18px 4px #ff7a18,0 0 40px 8px #ff4d0055}
+:root[data-q="0"] .sc[aria-selected=true]{box-shadow:0 0 0 2px #ffe0a0,0 0 12px 2px #ff7a18}
+@media(min-width:900px){.sc{width:120px;height:176px;--ts:15px}.sc .t{font-size:15px}.track{padding-inline:calc(50% - 60px)}}
+/* side quests in the posters view: a branch hangs down from the card, and the
+   side quest itself runs as a vertical rail on the right */
+.stub{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;padding:0 4px;border:0;background:none;color:#ffd7a8;font-size:12px;cursor:pointer}
+.stub i{display:block;width:2px;height:12px;background:linear-gradient(#ffd38a,#ff6a00);box-shadow:0 0 8px 2px #ff6a00aa}
+.stub span{white-space:nowrap;padding:3px 8px;border:1px dashed #ff9a3c;border-radius:99px;background:#1b0f08}
+.stub b{font-size:14px;line-height:.8;color:#ffb347;animation:bob 1.4s ease-in-out infinite}
+.stub:hover span{background:#2a160a}
+@keyframes bob{50%{transform:translateY(3px)}}
+.rail{position:absolute;z-index:3;top:10px;bottom:10px;left:8px;width:112px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateX(-130%);pointer-events:none;transition:transform .65s cubic-bezier(.3,.8,.25,1),opacity .5s ease .1s}
+.pv.inq .rail{opacity:1;transform:none;pointer-events:auto}
+.rhead{text-align:center;font-size:12px;line-height:1.3;color:#ffd7a8}
+.rhead p{margin:0}#ra{color:var(--dim);margin-top:2px}
+.rbtn{min-height:36px;padding:0 10px;border-radius:99px;border:1px solid #ff9a3c80;background:#1b0f08;color:#ffd7a8;font-size:12px;cursor:pointer;white-space:nowrap}
+.rbtn:hover{background:#2a160a}
+.rail .dnav{width:36px;height:36px;font-size:17px}
+.rscroll{flex:1;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;cursor:grab;-webkit-overflow-scrolling:touch}
+.rscroll::-webkit-scrollbar{display:none}
+.rtrack{display:flex;flex-direction:column;align-items:center;gap:18px}
+.rsi{flex:none;scroll-snap-align:center}
+.rail .sc{width:84px;height:122px;--ts:12.5px}.rail .sc .t{font-size:12.5px}
+.pv.inq .hin{padding-left:178px}
+@media(min-width:900px){.rail{width:170px;right:16px}.rail .sc{width:120px;height:176px;--ts:15px}.rail .sc .t{font-size:15px}.pv.inq .hin{padding-left:290px}}
+:root.calm{.rail,.dock,.hero{transition:none}.stub b{animation:none}}
+@media(max-height:620px){.hsyn{display:none}}
+:root.calm{.hbg.swap,.htxt.swap>*,.hposter.swap,.tpinfo.swap>*,.seenpop{animation-duration:.01s}.hbg .ring{animation:none}.sc{transition:none}}
+@media(max-width:759px){.hud{padding:24px 16px 14px}}
+:root.calm{.card{transform:none;transition:opacity .8s ease}.card.flash,#next.nudge{animation:none}.card:hover{transform:none}}
+/* side-quest stops on the strip, and the transition down the branch and back */
+.sj{position:relative;flex:none;width:80px;scroll-snap-align:center}
+.jn{position:absolute;left:0;right:0;top:calc(50% + 22px);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 4px;border:1.5px dashed #ff9a3c;border-radius:12px;background:#1b0f08e8;color:#ffd7a8;font-size:12px;line-height:1.15;text-align:center;cursor:pointer;opacity:.82;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .25s ease,box-shadow .25s ease}
+.jn .jq{font-weight:600}.jn .jc{color:var(--dim);font-size:11px}.jn b{color:#ffb347;font-size:14px;line-height:.8;animation:bob 1.4s ease-in-out infinite}
+.jn:hover{opacity:1;transform:translateY(-3px)}
+.jn[aria-selected=true]{opacity:1;transform:scale(1.1);background:#2a160a;box-shadow:0 0 0 2px #ffe0a0,0 0 18px 4px #ff7a18,0 0 40px 8px #ff4d0055}
+.rsi.rend .sc{opacity:.5;transform:scale(.86)}
+.pv.inq .rsi{animation:railin .5s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+@keyframes railin{from{opacity:0;transform:translateY(-28px) scale(.9)}}
+.pv::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(#ff8a1f00,#ff8a1f30 55%,#ffc24d55 80%,#ff8a1f00)}
+.pv.dive::before{animation:dive .7s cubic-bezier(.3,.6,.3,1)}
+.pv.climb::before{animation:climb .7s cubic-bezier(.3,.6,.3,1)}
+@keyframes dive{0%{opacity:0;transform:translateY(-60%)}25%{opacity:1}100%{opacity:0;transform:translateY(190%)}}
+@keyframes climb{0%{opacity:0;transform:translateY(190%) scaleY(-1)}25%{opacity:1}100%{opacity:0;transform:translateY(-60%) scaleY(-1)}}
+/* while a side quest is open the strip glides up and shrinks to a small main line on top */
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:3;transform-origin:0 0;transition:transform .65s cubic-bezier(.3,.8,.25,1)}
+.pv.inq .dock{transform:translate(var(--liftx,0px),var(--lift,-400px)) scale(.5)}
+.hero{padding-bottom:var(--dockh,250px);transition:padding .65s cubic-bezier(.3,.8,.25,1)}
+.pv.inq .hero{padding-bottom:12px}
+.pv.inq .hin{padding-top:var(--mini,130px)}
+.rail{top:var(--mini,160px)}
+.rctl{display:flex;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hin{transition:padding .45s cubic-bezier(.2,1,.3,1)}
+:root.calm{.pv::before{display:none}.pv.inq .rsi{animation:none}.jn b{animation:none}.hin{transition:none}}
+/* focus transition in the posters view: the old title blurs away as the new one sharpens */
+@keyframes focusin{from{opacity:0;filter:blur(10px);transform:translateY(6px) scale(1.03)}to{opacity:1;filter:none;transform:none}}
+@keyframes posterin{from{opacity:0;filter:blur(12px);transform:scale(1.07)}}
+.ghost{pointer-events:none;z-index:2;animation:ghostout .45s ease forwards}
+.hbg.ghost{z-index:0;animation:bgout .6s ease forwards}
+@keyframes ghostout{to{opacity:0;filter:blur(8px);transform:scale(.97)}}
+@keyframes bgout{to{opacity:0}}
+:root[data-q="0"] .ghost{animation-name:bgout}
+:root[data-q="0"] .htxt.swap>*{animation-name:rise}
+/* actor highlight: their titles stay bright, the rest dim */
+.card.lit.dimx,.sc.dimx,.jn.dimx{opacity:.16!important;filter:saturate(.25)}
+.card.hit,.sc.hit{box-shadow:0 0 0 2px #fff3d6,0 0 22px 6px #ff7a18,0 0 50px 10px #ff4d0066}
+.abar{position:fixed;z-index:8;top:calc(var(--top) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:5px 5px 5px 14px;border-radius:99px;border:1px solid #ffb347;background:#1b0f08f2;box-shadow:0 0 24px #ff6a0055;color:#ffd7a8;font-size:14px}
+.abar b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar button{flex:none;min-width:40px;min-height:40px;border-radius:99px;border:1px solid #ff9a3c80;background:#120a06;color:#ffd7a8;font-size:16px;cursor:pointer}
+.abar button:hover{background:#2a160a}
+body:not(.act) .abar,body.v-about .abar{display:none}
+.castl{display:flex;flex-wrap:wrap;gap:6px}
+.castl button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #ff9a3c80;background:#1d120c;color:#ffd7a8;cursor:pointer;font-size:15px}
+.castl button:hover{background:#2a160a}
+#asug:empty{display:none}
+:root.calm{.ghost{display:none}}
+/* real posters (your own copy of the site, with a TMDB key) */
+.poster.pimg,.hposter.pimg{background-size:cover;background-position:center}
+.poster.pimg b,.poster.pimg small,.poster.pimg .ring{display:none}
+.hbg{background-size:cover;background-position:center}
+.tmdb{font-size:13px;color:var(--dim)}
+/* short screens: a smaller strip so the whole of it always shows */
+@media(max-height:780px){.track{padding-top:20px;padding-bottom:50px}.dock{padding-top:22px}}
+@media(min-width:900px) and (max-height:780px){.sc,.rail .sc{width:96px;height:140px;--ts:13.5px}.sc .t,.rail .sc .t{font-size:13.5px}.rail{width:136px}.pv.inq .hin{padding-left:250px}.track{padding-inline:calc(50% - 48px)}}
+
+/* ---- view changes ------------------------------------------------------
+   The browser cross-fades the two views, and the poster you pressed travels to
+   its place on the details page and back again */
+#top{view-transition-name:top}
+::view-transition-group(top){z-index:3}
+::view-transition-old(top){display:none}
+::view-transition-new(top){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:ease}
+::view-transition-group(poster){z-index:2;animation-duration:.78s;animation-timing-function:cubic-bezier(.35,.85,.2,1)}
+::view-transition-old(poster),::view-transition-new(poster){height:100%;width:100%;object-fit:cover;border-radius:14px;animation-duration:.5s}
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}}
+.page.viewin>.wrap{animation:viewin .5s cubic-bezier(.2,.8,.2,1) both}
+
+.hero{overflow:clip}
+#tt:focus{outline:none}
+body:not(.v-timeline) #stage{visibility:hidden}
+body:not(.v-timeline) #top{background:#060607}
+.seg button b{font-weight:inherit}
+.hud button,.ctl{flex-shrink:0}
+
+/* one main action per screen: filled until it is done, outlined after */
+.acts button{position:relative;transition:color .3s ease,background-position .5s cubic-bezier(.3,.8,.2,1),border-color .3s ease;background:linear-gradient(100deg,#ff8a1f 50%,#0000 50%) 100% 0/220% 100% no-repeat,#1b0f08}
+.acts button:hover{border-color:#ffd7a8}
+.acts button[data-seen]{background-position:0 0;color:#1a0d05;font-weight:600}
+.acts button[data-seen][aria-pressed=true]{background:linear-gradient(100deg,#ff8a1f 50%,#0000 50%) 100% 0/220% 100% no-repeat,#1b0f08;color:#ffc24d;border-color:#ffc24d}
+.acts button[data-down]{background-position:0 0;color:#1a0d05;font-weight:600}
+.acts .nextup{animation:rise .5s cubic-bezier(.2,.8,.2,1) .25s both}
+.upn{margin:0 0 8px;font-weight:600;font-size:14px;color:#1a0d05;background:#ffc24d;border-radius:99px;padding:3px 12px;width:max-content;max-width:100%}
+.upn[hidden]{display:none}
+
+/* linked titles carry their poster */
+.links button{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;position:relative;transition:border-color .2s ease,transform .2s ease}
+.links button:hover{border-color:#ffd7a8;transform:translateY(-2px)}
+.links .art{flex:none;width:36px;height:54px;border-radius:7px;background:linear-gradient(165deg,var(--c1),var(--c2));background-size:cover}
+.links button.seen .art{filter:brightness(.45)}
+.links button.seen::before{content:"✓";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#ffc24d;font-weight:700;font-size:18px;z-index:1}
+.links .more{padding:0 16px;color:#ffd7a8}
+
+/* title page: the film's own artwork behind it */
+.tband{position:absolute;left:0;right:0;top:0;height:min(72vh,640px);background-size:cover;background-position:center 22%;opacity:0;transition:opacity .9s ease;pointer-events:none;-webkit-mask-image:linear-gradient(#000 10%,#0000);mask-image:linear-gradient(#000 10%,#0000)}
+.tband.on{opacity:.42}
+.tp{position:relative}
+.tmeta{color:#ffd7a8;font-size:16px;margin:0 0 16px}
+.tpinfo .acts{margin:0 0 20px}
+.tpinfo .facts{margin-top:4px}
+
+/* browse */
+.uncard{display:flex;align-items:center;gap:16px;width:100%;max-width:560px;margin:0 0 18px;padding:12px;border:1px solid #ff9a3c80;border-radius:16px;background:linear-gradient(100deg,#2a160a,#120a06);position:relative}
+.uncard .tile{position:relative;flex:none;width:72px;height:108px}
+.uncard h2{font-size:24px;margin:2px 0 4px}
+.uncard p{margin:0;color:var(--dim);font-size:14px}
+.uncard .lab{color:var(--hot);font-weight:600}
+.uncard .acts{margin-top:10px}
+.uncard .acts button{min-height:40px;padding:0 14px;font-size:15px}
+.fbar{position:sticky;top:-1px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 -16px 6px;padding:10px 16px;background:#0a0706f2}
+.fbar #q{flex:1 1 260px;width:auto;margin:0}
+.fbar .chips{margin:0}.fbar .chips span{display:none}
+.fbar .chips button,.chips button{white-space:nowrap}
+.bhead{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bhead>:first-child{flex:1 1 380px}.bhead #upnext{flex:0 1 420px}.bhead .uncard,.bhead .prog{margin-bottom:0}
+.fbar .clr{min-height:44px;font-size:15px}
+.clr[aria-expanded=true],.clr.on{border-color:#ffb347;background:#2a160a}
+#fextra:not([hidden]){animation:viewin .35s cubic-bezier(.2,.8,.2,1)}
+.chips .n{font-style:normal;margin-left:7px;font-size:13px;color:#a3968a;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true] .n{color:#ffc24d}
+.chips .n.full{color:#ffc24d}
+.cline{display:flex;align-items:center;gap:14px;min-height:44px}
+.cline .count{margin:0}
+.clr{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid #ff9a3c80;background:#140c08;color:#ffd7a8;cursor:pointer;font-size:14px}
+.clr[hidden]{display:none}
+.empty{grid-column:1/-1;font-size:18px}
+.grid{gap:22px 16px}
+.gc{animation:none}
+.grid.enter .gc{animation:pop .45s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(min(var(--i,0),16) * 20ms)}
+.gp{position:relative}
+.gcard{display:block;transition:transform .25s cubic-bezier(.2,1,.3,1),box-shadow .25s ease;box-shadow:0 0 0 1px #ff7a1880,0 6px 18px #0009}
+.gcard:hover{transform:translateY(-5px);box-shadow:0 0 0 1px #ff7a18,0 0 22px 3px #ff6a0090}
+.gcard .art{transition:filter .4s ease}
+.gcard .art::after{background:linear-gradient(#0006,#0000 28%,#0000 70%,#0008)}
+.gcard .t{position:absolute;left:0;right:0;bottom:62px}
+.gcard.seen .art,.uncard .seen .art{filter:brightness(.42) saturate(.7)}
+.cap{padding:9px 2px 0;font-size:15px;line-height:1.3}
+.cap b{display:block;font-weight:600}
+.cap span{color:var(--dim);font-size:13.5px}
+.wbtn{transition:background .3s ease,color .3s ease}
+.wbtn::before{content:"+";font-size:24px;font-weight:400;line-height:1}
+.wbtn[aria-pressed=true]::before{content:"✓";font-size:18px;font-weight:700}
+.act #browse .abar{display:none}
+body.v-browse .abar{display:none}
+.stars{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.stars[hidden]{display:none}
+
+/* strip: the poster speaks for itself; the season stays when the art can't say it */
+.strip{-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000)}
+.si .ph{z-index:3;text-shadow:0 0 6px #000,0 0 3px #000}
+.si:has([aria-selected=true]) .ph{transform:translateY(-7px)}
+.sc .t,.sc .y{text-shadow:0 1px 3px #000}
+.sc .y,.rail .sc .y{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:0;margin-bottom:8px}
+.sc.seen .art{filter:brightness(.5) saturate(.7)}
+.sc.seen[aria-selected=true] .art{filter:none}
+.pv.inq .dock .dnav{visibility:hidden}
+.pv.inq .strip{overflow-x:hidden}
+@media(pointer:coarse){.rail .dnav{width:44px;height:44px}.rbtn{min-height:44px}}
+.pre .links.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.pre .links.row button{flex:none}
+
+
+/* messages with an action */
+#toast{position:fixed;z-index:15;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px 12px;width:max-content;max-width:calc(100% - 24px);padding:10px 12px 10px 18px;border-radius:18px;border:1px solid #ffb347;background:#1b0f08f7;box-shadow:0 10px 40px #000c,0 0 24px #ff6a0040;font-size:15px;color:#ffe9d0}
+#toast[hidden]{display:none}
+#toast:not([hidden]){animation:toastin .4s cubic-bezier(.2,1,.3,1)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,16px)}}
+#toast button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #ff9a3c80;background:#120a06;color:#ffd7a8;cursor:pointer;font-weight:500}
+#toast button.main{background:#ff8a1f;color:#1a0d05;border-color:#ff8a1f}
+body.v-posters #toast{bottom:auto;top:calc(var(--top) + 14px)}
+body.v-posters.act #toast{top:calc(var(--top) + 72px)}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.files button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ff9a3c;background:#1b0f08;color:#ffd7a8;cursor:pointer}
+
+/* phones and tablets */
+@media(max-width:850px){.seg .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media(max-width:759px){
+  #top{padding:8px 12px 8px;gap:4px 10px}
+  .brand{font-size:23px}
+  #top nav{gap:0;justify-content:space-between}
+  #top nav button{padding:0 14px}
+  .bhead #upnext{flex:1 1 100%}
+  .uncard .tile{width:58px;height:87px}.uncard{padding:10px}.uncard h2{font-size:20px}
+  .page h1{font-size:30px;margin:4px 0 8px}
+  #browse .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+  #browse .chips::-webkit-scrollbar{display:none}
+  #browse .chips button,#browse .chips span{flex:none}
+  #browse .chips span{min-width:0}
+  #browse .fbar .chips{margin-inline:0;padding-inline:0}
+  .prog{flex-direction:column;align-items:stretch;gap:6px}.bar{flex:none;max-width:none}
+  .tp-grid{gap:18px}
+  .tp .poster{width:min(210px,56vw)}
+  .pv.inq .hin{padding-left:148px}
+  .pv.inq .hsyn{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .pv.inq .pre{display:none}
+  .pre .links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .pre .links button{flex:none}
+}
+@media(max-height:500px){
+  #top{padding:4px 14px}
+  .hin{padding:8px 16px 6px}
+  .hero h1{font-size:26px;margin-bottom:6px}
+  .hmeta{margin-bottom:2px;font-size:14px}
+  .pre,.hposter{display:none}
+  .sc{width:62px;height:90px;--ts:11px}
+  .sc .t{font-size:11px}.sc .y{display:none}
+  .track{padding:14px calc(50% - 31px) 30px;gap:12px}
+  .dock{padding-top:14px}
+  .jn{height:42px;top:calc(50% + 14px)}.jn b{display:none}
+  .si .ph{font-size:11px;bottom:calc(100% + 1px)}
+  .rail{width:158px;top:calc(var(--mini,60px) - 14px);bottom:4px;flex-direction:row;gap:8px}
+  .rail .sc{width:62px;height:90px;--ts:11px}
+  .rscroll{width:80px;flex:none;height:100%}
+  .rctl{flex-direction:column}
+  .rail .sc .y{display:none}
+  .tp-grid{grid-template-columns:150px minmax(0,1fr)}
+  .rbtn{position:absolute;left:142px;bottom:0;z-index:2}
+  .pv.inq .hin{padding-left:236px;padding-top:calc(var(--mini,60px) - 20px)}
+}
+:root.calm{.acts button,.gcard,.gcard .art,.links button,.tband{transition:none}.grid.enter .gc,.acts .nextup,#toast:not([hidden]),.page.viewin>.wrap,.seenpop.on::after{animation-duration:.01s;animation-delay:0s}}
+</style>
+</head>
+<body class="v-timeline">
+<header id="top">
+  <a class="brand" href="#timeline">MCU <span>timeline</span></a>
+  <nav aria-label="Sections">
+    <button type="button" data-go="timeline" aria-current="page">Timeline</button>
+    <button type="button" data-go="posters">Posters</button>
+    <button type="button" data-go="browse">Browse</button>
+    <button type="button" data-go="about">About</button>
+  </nav>
+  <div class="seg" role="group" aria-label="Order">
+    <button type="button" data-o="watch" aria-pressed="true">Watch<span class="lg"> order</span></button>
+    <button type="button" data-o="release" aria-pressed="false">Release<span class="lg"> order</span></button>
+  </div>
+</header>
+
+<p id="say" class="sr" role="status"></p>
+<div id="toast" hidden></div>
+<main>
+<div id="stage">
+  <h1 class="sr">MCU timeline</h1>
+  <div id="world"><div id="cards"></div></div>
+  <canvas id="glow" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+
+<div class="abar" id="abar" role="group" aria-label="Actor highlight"><b id="aname"></b><button type="button" data-act="prev" aria-label="Previous title with this actor">‹</button><button type="button" data-act="next" aria-label="Next title with this actor">›</button><button type="button" data-act="clear" aria-label="Stop highlighting this actor">✕</button></div>
+<div class="hud">
+  <div class="now" id="now">Phase One<small>Swipe or scroll to travel the timeline</small></div>
+  <div class="ctl"><button id="replay" type="button">Replay</button><button id="prev" type="button" aria-label="Previous title">‹</button><button id="next" type="button" class="nudge" aria-label="Next title">›</button></div>
+</div>
+
+<section id="posters" class="page pv" hidden aria-labelledby="sh">
+  <canvas id="pfx" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div class="hbg" id="hbg"><span class="ring r1"></span><span class="ring r2"></span></div>
+    <div class="hin">
+      <div class="htxt">
+        <p class="upn" id="hup" hidden></p>
+        <p class="hmeta" id="hmeta"></p>
+        <h1 id="sh"></h1>
+        <p class="hsyn" id="hsyn"></p>
+        <div class="acts" id="hacts"></div>
+        <div class="pre"><span id="hprel">Watch first</span><div class="links" id="hpre"></div></div>
+      </div>
+      <div class="poster hposter" id="hposter"><span class="ring"></span><b></b><small></small></div>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="dnav" id="sprev" type="button" aria-label="Previous title">‹</button>
+    <div class="strip" id="strip"><div class="track" id="track" role="listbox" aria-label="Titles"></div></div>
+    <button class="dnav" id="snext" type="button" aria-label="Next title">›</button>
+    <button class="dnav" id="sdown" type="button" aria-label="Explore the side quest" hidden>⌄</button>
+  </div>
+  <div class="rail" id="rail" role="group" aria-label="Side quest">
+    <p class="sr" id="rq"></p><p class="sr" id="ra"></p>
+    <div class="rscroll" id="rscroll"><div class="rtrack" id="rtrack" role="listbox" aria-label="Side-quest titles"></div></div>
+    <div class="rctl"><button class="dnav" id="rup" type="button" aria-label="Up the side quest">⌃</button><button class="dnav" id="rdown" type="button" aria-label="Down the side quest">⌄</button></div>
+    <button class="rbtn" id="rback" type="button" aria-label="Back to the main timeline" title="Back to the main timeline">‹ Back</button>
+  </div>
+</section>
+
+<section id="browse" class="page" hidden aria-labelledby="bh">
+  <div class="wrap">
+    <div class="bhead"><div><h1 id="bh">All titles</h1>
+    <div class="stars" id="stars" hidden><button class="clr" type="button" data-act="clear">✕ Clear actor</button><button class="clr" type="button" data-act="see">See them on the timeline</button></div>
+    <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt">0 watched</span></div></div>
+    <div id="upnext"></div></div>
+    <div class="fbar">
+      <input id="q" type="search" placeholder="Search titles, actors or directors" aria-label="Search titles, actors or directors" autocomplete="off">
+      <div class="chips" id="fw" role="group" aria-label="Watched"></div>
+      <button class="clr" id="fmore" type="button" aria-expanded="false" aria-controls="fextra">Type and side quest</button>
+    </div>
+    <div class="chips" id="asug" role="group" aria-label="Actors"></div>
+    <div class="chips" id="fp" role="group" aria-label="Phase"></div>
+    <div id="fextra" hidden><div class="chips" id="fk" role="group" aria-label="Type"></div>
+    <div class="chips" id="fq" role="group" aria-label="Side quest"></div></div>
+    <div class="cline"><p class="count" id="count"></p><button class="clr" id="clr" type="button" data-clear hidden>Clear search and filters</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="about" class="page" hidden aria-labelledby="ah">
+  <div class="wrap about">
+    <h1 id="ah">About this timeline</h1>
+    <p>This is your whole MCU 3.0 watch order: Phases 0 to 6 and every side quest in your tracker, 183 cards from Eyes of Wakanda to Avengers: Secret Wars, then the bonus side quests.</p>
+    <h2 class="sub">Watch order</h2>
+    <p>Watch order follows your MCU 3.0 tracker exactly. Release order sorts the same titles by the date each one first came out.</p>
+    <h2 class="sub">Side quests</h2>
+    <ul>
+      <li><strong>Quest A, MCU-Adjacent TV:</strong> Agent Carter, Agents of S.H.I.E.L.D., Inhumans, Runaways, Cloak &amp; Dagger and Helstrom.</li>
+      <li><strong>Quest B, Netflix Defenders Saga:</strong> all 13 seasons, in order.</li>
+      <li><strong>Quest C, Sony Spider-Villain Universe:</strong> the Venom films, Morbius, Madame Web, Kraven and Spider-Noir.</li>
+      <li><strong>Quest D, Fox X-Men Universe:</strong> the 13 Fox X-Men films and Legion.</li>
+      <li><strong>Quest E, Modern Animation:</strong> What If...?, I Am Groot, Eyes of Wakanda, Marvel Zombies, X-Men '97, Your Friendly Neighborhood Spider-Man, X-Men: The Animated Series and the Spider-Verse films.</li>
+      <li><strong>Quest F, Legacy Pre-MCU Films:</strong> Blade, the Raimi and Webb Spider-Man films, Fantastic Four, Ghost Rider and more.</li>
+      <li><strong>Quest G, Classic Marvel Animation:</strong> the cartoons from the 1990s to today.</li>
+    </ul>
+    <p>Side-quest cards have dashed edges. Where your tracker puts a side quest inside the main order, it branches off the line at that point and rejoins it at the next main title. When one side quest follows another, the branch crosses to the other side. The tracker's bonus side quests come after Phase 6, each under its own heading. In release order every side quest branches off at its release date.</p>
+    <h2 class="sub">Chunks</h2>
+    <p>Agent Carter is one card per season. Agents of S.H.I.E.L.D. seasons 1 and 2 are split where they cross over with the films: season 1 is episodes 1 to 7, then 8 to 16 after Thor: The Dark World, then 17 to 22 after The Winter Soldier. Season 2 is episodes 1 to 18, then 19 to 22 after Age of Ultron.</p>
+    <h2 class="sub">Posters view</h2>
+    <p>Posters shows one title at a time on a big poster, with the main timeline as a strip along the bottom. Scroll, swipe or drag the strip, tap a card or use the arrows to pick a title. Each side quest is a stop on the line between two cards, where the branch dips down and comes back up. Press the down arrow there, or tap Explore, and the main line glides up to a small strip along the top while the side quest runs down a vertical timeline on the left. Up and down move through it. After its last card the branch curves back up to the main line, and going down there takes you back to it. Back returns you to the stop. Watch first lists the connected titles that come before it.</p>
+    <h2 class="sub">Actors</h2>
+    <p>Search for an actor in Browse, or tap a name on a title's page. Their titles light up on the timeline, the posters strip and in Browse, and the arrows in the bar at the top jump between them. This covers each title's main cast only.</p>
+    <h2 class="sub">Animations</h2>
+    <p>Animations are on by default. Choose Reduced for a calmer site; it is remembered on this device.</p>
+    <div class="chips"><button type="button" data-motion="on" aria-pressed="true">Animations on</button><button type="button" data-motion="off" aria-pressed="false">Reduced</button></div>
+    <h2 class="sub">Your watched list</h2>
+    <p>Ticks are saved in this browser on this device only. Progress is weighted by watch time, like your tracker. Up next is the first main title you have not watched after the furthest one you have. Save a copy of your list to move it to another device.</p>
+    <div class="files"><button type="button" id="saveList">Save my list</button><button type="button" id="loadList">Load a list</button><input id="listFile" type="file" accept="application/json,.json" hidden></div>
+    <h2 class="sub">Posters</h2>
+    <p>Posters, backdrops and full cast lists come from TMDB.</p>
+    <p class="tmdb" id="tmdbst"></p>
+    <p class="tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="https://www.themoviedb.org/" style="color:#ffb347">themoviedb.org</a></p>
+  </div>
+</section>
+
+<section id="title" class="page" hidden aria-labelledby="tt"></section>
+</main>
+
+<script src="posters.js"></script>
+<script>
+{
+/* The full MCU 3.0 watch order from your tracker: Phases 0 to 6 with every side quest.
+   Order and runtimes come from the tracker. d: first release date (US), or a year where
+   only the year is known. p: MCU phase (0 = Marvel Television, -1 = outside the MCU).
+   sec: section of the tracker. q: side quest. bonus: from the tracker's bonus side quests.
+   nt: the tracker's note. poster_url stays null: fill it from TMDB on your own site later. */
+const SECS = ["Phase 0 — Origins: WWII to 1995", "Phase 1 — Heroes Emerge", "Phase 2 — Expansion & Consequences", "Phase 3 — Division & the Infinity Saga", "Phase 4 — Post-Blip World", "Phase 5 — Multiverse Instability", "Phase 6 — Doom Rises: The Multiverse Endgame", "Quest A — MCU-Adjacent TV (bonus)", "Quest C — Sony Spider-Villain Universe (bonus)", "Quest D — Fox X-Men Universe (bonus)", "Quest E — Modern Animation (bonus)", "Quest F — Legacy Pre-MCU Films (bonus)", "Quest G — Classic Marvel Animation (bonus)"];
+const QUESTS = {"A": "MCU-Adjacent TV", "B": "Netflix Defenders Saga", "C": "Sony Spider-Villain Universe", "D": "Fox X-Men Universe", "E": "Modern Animation", "F": "Legacy Pre-MCU Films", "G": "Classic Marvel Animation"};
+const DATA = [
+  {id:"eow", ti:"Eyes of Wakanda", d:"2025-08-01", p:6, sec:0, q:"E", k:"Animated", ep:"4 episodes", rt:115, s:"Wakandan warriors travel through history on missions to recover stolen vibranium.", ln:["bp"]},
+  {id:"catfa", ti:"Captain America: The First Avenger", d:"2011-07-22", p:1, sec:0, k:"Film", rt:124, dir:"Joe Johnston", cast:"Chris Evans, Hayley Atwell, Hugo Weaving", s:"A frail volunteer becomes the super soldier Steve Rogers and takes on the Red Skull in World War II.", ln:["os4", "acs1", "av"]},
+  {id:"os4", ti:"Agent Carter", sub:"One-Shot", d:"2013-09-24", p:2, sec:0, k:"One-Shot", rt:15, dir:"Louis D'Esposito", cast:"Hayley Atwell", s:"A year after the war, Peggy Carter takes on a solo mission her boss doubts she can handle.", ln:["catfa", "acs1"]},
+  {id:"acs1", ti:"Agent Carter", sub:"Season 1", d:"2015-01-06", p:0, sec:0, q:"A", k:"Series", ep:"8 episodes", rt:329, cast:"Hayley Atwell, James D'Arcy, Enver Gjokaj", s:"In 1946, Peggy Carter works undercover to clear Howard Stark's name while her colleagues underestimate her.", ln:["catfa", "os4", "acs2"]},
+  {id:"acs2", ti:"Agent Carter", sub:"Season 2", d:"2016-01-19", p:0, sec:0, q:"A", k:"Series", ep:"10 episodes", rt:419, cast:"Hayley Atwell, James D'Arcy, Enver Gjokaj", s:"Peggy heads to Los Angeles to look into a strange new energy source and the people who want it.", ln:["acs1"]},
+  {id:"cm", ti:"Captain Marvel", d:"2019-03-08", p:3, sec:0, k:"Film", rt:124, dir:"Anna Boden and Ryan Fleck", cast:"Brie Larson, Samuel L. Jackson, Ben Mendelsohn", s:"In the 1990s, pilot Carol Danvers pieces together her past during a war between two alien races.", ln:["av"]},
+  {id:"im", ti:"Iron Man", d:"2008-05-02", p:1, sec:1, k:"Film", rt:126, dir:"Jon Favreau", cast:"Robert Downey Jr., Terrence Howard, Gwyneth Paltrow", s:"Captured by terrorists, weapons maker Tony Stark builds an armoured suit to escape, then turns it on the people misusing his inventions.", ln:["im2", "av"]},
+  {id:"im2", ti:"Iron Man 2", d:"2010-05-07", p:1, sec:1, k:"Film", rt:125, dir:"Jon Favreau", cast:"Robert Downey Jr., Gwyneth Paltrow, Mickey Rourke", s:"Tony Stark faces a government that wants his suit, a failing heart and a rival with a family grudge.", ln:["im", "av"]},
+  {id:"hulk", ti:"The Incredible Hulk", d:"2008-06-13", p:1, sec:1, k:"Film", rt:112, dir:"Louis Leterrier", cast:"Edward Norton, Liv Tyler, Tim Roth", s:"Bruce Banner hides from the army while he searches for a cure for the green giant inside him.", ln:["os1", "av"]},
+  {id:"os1", ti:"The Consultant", sub:"One-Shot", d:"2011-09-13", p:1, sec:1, k:"One-Shot", rt:3, dir:"Leythum", cast:"Clark Gregg, Maximiliano Hernández", s:"Two S.H.I.E.L.D. agents scheme to keep an unwanted recruit off the Avengers team.", ln:["hulk"]},
+  {id:"os2", ti:"A Funny Thing Happened on the Way to Thor's Hammer", sub:"One-Shot", d:"2011-10-25", p:1, sec:1, k:"One-Shot", rt:4, dir:"Leythum", cast:"Clark Gregg", s:"Agent Coulson stops a gas station robbery on his way to New Mexico.", ln:["thor"]},
+  {id:"thor", ti:"Thor", d:"2011-05-06", p:1, sec:1, k:"Film", rt:115, dir:"Kenneth Branagh", cast:"Chris Hemsworth, Natalie Portman, Tom Hiddleston", s:"Banished to Earth without his hammer, the arrogant god of thunder has to earn his place back.", ln:["os2", "tdw", "av"]},
+  {id:"av", ti:"The Avengers", d:"2012-05-04", p:1, sec:1, k:"Film", rt:143, dir:"Joss Whedon", cast:"Robert Downey Jr., Chris Evans, Mark Ruffalo", s:"Nick Fury pulls six heroes into one team to stop Loki's invasion of New York.", ln:["im", "catfa", "thor", "hulk"]},
+  {id:"os3", ti:"Item 47", sub:"One-Shot", d:"2012-09-25", p:1, sec:1, k:"One-Shot", rt:11, dir:"Louis D'Esposito", cast:"Lizzy Caplan, Jesse Bradford", s:"A broke couple finds an alien gun left over from the Battle of New York and starts robbing banks.", ln:["av"]},
+  {id:"shield1a", ti:"Agents of S.H.I.E.L.D.", sub:"S1 · Episodes 1–7", d:"2013-09-24", p:0, sec:1, q:"A", k:"Series", ep:"Season 1, episodes 1 to 7", rt:298, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"Phil Coulson, somehow alive after New York, puts together a small S.H.I.E.L.D. team for strange cases.", ln:["av", "os3", "shield1b"]},
+  {id:"shield1b", ti:"Agents of S.H.I.E.L.D.", sub:"S1 · Episodes 8–16", d:"2013-11-19", p:0, sec:2, q:"A", k:"Series", ep:"Season 1, episodes 8 to 16", rt:383, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"The team cleans up after London's Dark Elf battle and chases the mysterious Clairvoyant.", ln:["shield1a", "tdw", "shield1c"]},
+  {id:"shield1c", ti:"Agents of S.H.I.E.L.D.", sub:"S1 · Episodes 17–22", d:"2014-04-08", p:0, sec:2, q:"A", k:"Series", ep:"Season 1, episodes 17 to 22", rt:258, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"With S.H.I.E.L.D. falling apart from within, Coulson's team doesn't know who to trust.", ln:["shield1b", "tws", "shield2a"]},
+  {id:"im3", ti:"Iron Man 3", d:"2013-05-03", p:2, sec:2, k:"Film", rt:131, dir:"Shane Black", cast:"Robert Downey Jr., Gwyneth Paltrow, Ben Kingsley", s:"Shaken after New York, Tony Stark loses everything to a terrorist called the Mandarin and rebuilds from scratch.", ln:["av", "os5"]},
+  {id:"os5", ti:"All Hail the King", sub:"One-Shot", d:"2014-02-25", p:2, sec:2, k:"One-Shot", rt:14, dir:"Drew Pearce", cast:"Ben Kingsley, Scoot McNairy", s:"In prison, the actor who played the Mandarin learns the real one is not amused.", ln:["im3"]},
+  {id:"tdw", ti:"Thor: The Dark World", d:"2013-11-08", p:2, sec:2, k:"Film", rt:112, dir:"Alan Taylor", cast:"Chris Hemsworth, Natalie Portman, Tom Hiddleston", s:"Thor teams up with Loki to stop the Dark Elves from plunging the universe into darkness.", ln:["thor", "av", "shield1b"]},
+  {id:"tws", ti:"Captain America: The Winter Soldier", d:"2014-04-04", p:2, sec:2, k:"Film", rt:136, dir:"Anthony and Joe Russo", cast:"Chris Evans, Scarlett Johansson, Sebastian Stan", s:"Steve Rogers uncovers a conspiracy inside S.H.I.E.L.D. and comes face to face with his old friend Bucky.", ln:["catfa", "av", "shield1c"]},
+  {id:"gotg", ti:"Guardians of the Galaxy", d:"2014-08-01", p:2, sec:2, k:"Film", rt:121, dir:"James Gunn", cast:"Chris Pratt, Zoe Saldaña, Dave Bautista", s:"A band of space outlaws team up to keep a powerful orb away from a fanatic who wants to destroy a planet.", ln:["gotg2"]},
+  {id:"gotg2", ti:"Guardians of the Galaxy Vol. 2", d:"2017-05-05", p:3, sec:2, k:"Film", rt:136, dir:"James Gunn", cast:"Chris Pratt, Zoe Saldaña, Kurt Russell", s:"Peter Quill meets the father he never knew, and the Guardians learn what family means.", ln:["gotg"]},
+  {id:"aou", ti:"Avengers: Age of Ultron", d:"2015-05-01", p:2, sec:2, k:"Film", rt:141, dir:"Joss Whedon", cast:"Robert Downey Jr., Chris Evans, James Spader", s:"Tony Stark's peacekeeping program turns into Ultron, a machine that decides humanity must go.", ln:["av", "tws", "shield2b"]},
+  {id:"shield2a", ti:"Agents of S.H.I.E.L.D.", sub:"S2 · Episodes 1–18", d:"2014-09-23", p:0, sec:2, q:"A", k:"Series", ep:"Season 2, episodes 1 to 18", rt:771, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"Coulson rebuilds S.H.I.E.L.D. in secret, hunting what's left of Hydra and an alien city.", ln:["shield1c", "shield2b"]},
+  {id:"shield2b", ti:"Agents of S.H.I.E.L.D.", sub:"S2 · Episodes 19–22", d:"2015-04-14", p:0, sec:2, q:"A", k:"Series", ep:"Season 2, episodes 19 to 22", rt:170, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"The team deals with the fallout of Ultron and a war with the Inhumans.", ln:["shield2a", "aou"]},
+  {id:"dd1", ti:"Daredevil", sub:"Season 1", d:"2015-04-10", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:701, cast:"Charlie Cox, Deborah Ann Woll, Vincent D'Onofrio", s:"Blind lawyer Matt Murdock fights crime in Hell's Kitchen by night, up against the kingpin Wilson Fisk.", ln:["dd2", "def"]},
+  {id:"jj1", ti:"Jessica Jones", sub:"Season 1", d:"2015-11-20", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:667, cast:"Krysten Ritter, David Tennant, Rachael Taylor", s:"A hard-drinking private investigator with super strength faces the man who once controlled her mind.", ln:["lc1", "def"]},
+  {id:"dd2", ti:"Daredevil", sub:"Season 2", d:"2016-03-18", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:702, cast:"Charlie Cox, Jon Bernthal, Élodie Yung", s:"Daredevil crosses paths with the Punisher and an old flame, Elektra.", ln:["dd1", "def", "pun1"]},
+  {id:"lc1", ti:"Luke Cage", sub:"Season 1", d:"2016-09-30", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:692, cast:"Mike Colter, Mahershala Ali, Simone Missick", s:"Bulletproof Luke Cage stands up to the crime bosses squeezing his Harlem neighbourhood.", ln:["jj1", "def"]},
+  {id:"if1", ti:"Iron Fist", sub:"Season 1", d:"2017-03-17", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:714, cast:"Finn Jones, Jessica Henwick, Jessica Stroup", s:"Danny Rand comes back to New York after years away, with the power of the Iron Fist and a company to reclaim.", ln:["def"]},
+  {id:"def", ti:"The Defenders", d:"2017-08-18", p:0, sec:2, q:"B", k:"Series", ep:"8 episodes", rt:402, cast:"Charlie Cox, Krysten Ritter, Mike Colter, Finn Jones", s:"Daredevil, Jessica Jones, Luke Cage and Iron Fist reluctantly team up against the ancient Hand.", ln:["dd2", "jj1", "lc1", "if1"]},
+  {id:"pun1", ti:"The Punisher", sub:"Season 1", d:"2017-11-17", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:690, cast:"Jon Bernthal, Ben Barnes, Amber Rose Revah", s:"Frank Castle hunts the people behind his family's murder and uncovers a military conspiracy.", ln:["dd2", "pun2"]},
+  {id:"jj2", ti:"Jessica Jones", sub:"Season 2", d:"2018-03-08", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:676, cast:"Krysten Ritter, Rachael Taylor, Janet McTeer", s:"Jessica digs into the program that gave her powers and finds a secret close to home.", ln:["jj1", "def", "jj3"]},
+  {id:"lc2", ti:"Luke Cage", sub:"Season 2", d:"2018-06-22", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:766, cast:"Mike Colter, Alfre Woodard, Mustafa Shakir", s:"Now a local hero, Luke faces a new rival who wants Harlem for himself.", ln:["lc1", "def"]},
+  {id:"if2", ti:"Iron Fist", sub:"Season 2", d:"2018-09-07", p:0, sec:2, q:"B", k:"Series", ep:"10 episodes", rt:525, cast:"Finn Jones, Jessica Henwick, Sacha Dhawan", s:"Danny guards the city while Daredevil is gone, and an old friend wants the Iron Fist.", ln:["if1", "def"]},
+  {id:"dd3", ti:"Daredevil", sub:"Season 3", d:"2018-10-19", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:670, cast:"Charlie Cox, Vincent D'Onofrio, Deborah Ann Woll", s:"A broken Matt Murdock returns as Fisk schemes his way out of prison.", ln:["dd2", "def"]},
+  {id:"pun2", ti:"The Punisher", sub:"Season 2", d:"2019-01-18", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:693, cast:"Jon Bernthal, Ben Barnes, Amber Rose Revah", s:"Frank protects a teenager on the run and faces Billy Russo again.", ln:["pun1"]},
+  {id:"jj3", ti:"Jessica Jones", sub:"Season 3", d:"2019-06-14", p:0, sec:2, q:"B", k:"Series", ep:"13 episodes", rt:662, cast:"Krysten Ritter, Rachael Taylor, Eka Darville", s:"The last Defenders season pits Jessica against a clever serial killer.", ln:["jj2"]},
+  {id:"antman", ti:"Ant-Man", d:"2015-07-17", p:2, sec:2, k:"Film", rt:117, dir:"Peyton Reed", cast:"Paul Rudd, Michael Douglas, Evangeline Lilly", s:"Ex-con Scott Lang puts on a suit that shrinks him and pulls off a heist to protect its inventor's work.", ln:["aou"]},
+  {id:"cw", ti:"Captain America: Civil War", d:"2016-05-06", p:3, sec:3, k:"Film", rt:148, dir:"Anthony and Joe Russo", cast:"Chris Evans, Robert Downey Jr., Sebastian Stan", s:"A law to oversee the Avengers splits the team in two, and Spider-Man and Black Panther join the fight.", ln:["tws", "bp", "hc", "bw"]},
+  {id:"bp", ti:"Black Panther", d:"2018-02-16", p:3, sec:3, k:"Film", rt:134, dir:"Ryan Coogler", cast:"Chadwick Boseman, Michael B. Jordan, Lupita Nyong'o", s:"T'Challa comes home to take the throne of Wakanda and meets a challenger with his own claim to it.", ln:["cw", "bpwf", "eow"]},
+  {id:"hc", ti:"Spider-Man: Homecoming", d:"2017-07-07", p:3, sec:3, k:"Film", rt:133, dir:"Jon Watts", cast:"Tom Holland, Michael Keaton, Robert Downey Jr.", s:"Fresh from his first big fight, Peter Parker juggles high school and a dangerous arms dealer called the Vulture.", ln:["cw", "ffh"]},
+  {id:"ds", ti:"Doctor Strange", d:"2016-11-04", p:3, sec:3, k:"Film", rt:115, dir:"Scott Derrickson", cast:"Benedict Cumberbatch, Chiwetel Ejiofor, Tilda Swinton", s:"A surgeon whose hands are ruined in a crash learns the mystic arts and defends Earth from another dimension.", ln:["mom", "iw"]},
+  {id:"tr", ti:"Thor: Ragnarok", d:"2017-11-03", p:3, sec:3, k:"Film", rt:130, dir:"Taika Waititi", cast:"Chris Hemsworth, Tom Hiddleston, Cate Blanchett", s:"Stranded on a junk planet, Thor races home to stop his sister Hela from destroying Asgard.", ln:["tdw", "iw", "tlt"]},
+  {id:"iw", ti:"Avengers: Infinity War", d:"2018-04-27", p:3, sec:3, k:"Film", rt:149, dir:"Anthony and Joe Russo", cast:"Robert Downey Jr., Chris Hemsworth, Josh Brolin", s:"Thanos hunts down the six Infinity Stones, and the heroes cannot stop him.", ln:["tr", "bp", "eg"]},
+  {id:"amw", ti:"Ant-Man and the Wasp", d:"2018-07-06", p:3, sec:3, k:"Film", rt:118, dir:"Peyton Reed", cast:"Paul Rudd, Evangeline Lilly, Michael Douglas", s:"Under house arrest, Scott Lang helps Hope and Hank Pym search the quantum realm for Janet.", ln:["antman", "quant"]},
+  {id:"eg", ti:"Avengers: Endgame", d:"2019-04-26", p:3, sec:3, k:"Film", rt:181, dir:"Anthony and Joe Russo", cast:"Robert Downey Jr., Chris Evans, Scarlett Johansson", s:"The surviving heroes travel back through time to undo Thanos's snap.", ln:["iw", "loki1", "wv", "fws"]},
+  {id:"ffh", ti:"Spider-Man: Far From Home", d:"2019-07-02", p:3, sec:3, k:"Film", rt:129, dir:"Jon Watts", cast:"Tom Holland, Zendaya, Jake Gyllenhaal", s:"On a school trip to Europe, Peter Parker is drawn into a fight alongside the mysterious Mysterio.", ln:["hc", "nwh"]},
+  {id:"wv", ti:"WandaVision", d:"2021-01-15", p:4, sec:4, k:"Series", ep:"9 episodes", rt:320, cast:"Elizabeth Olsen, Paul Bettany, Kathryn Hahn", s:"Grieving, Wanda builds a sitcom world inside a small New Jersey town.", ln:["eg", "mom", "agatha", "vq"]},
+  {id:"fws", ti:"The Falcon and the Winter Soldier", d:"2021-03-19", p:4, sec:4, k:"Series", ep:"6 episodes", rt:303, cast:"Anthony Mackie, Sebastian Stan, Wyatt Russell", s:"Sam Wilson and Bucky Barnes face a new enemy while Sam decides whether to take up Captain America's shield.", ln:["eg", "bnw", "tbolts"]},
+  {id:"loki1", ti:"Loki", sub:"Season 1", d:"2021-06-09", p:4, sec:4, k:"Series", ep:"6 episodes", rt:286, cast:"Tom Hiddleston, Owen Wilson, Sophia Di Martino", s:"The Loki who slipped away during the time heist is caught by an agency that polices the timeline.", ln:["eg", "loki2"]},
+  {id:"wi1", ti:"What If...?", sub:"Season 1", d:"2021-08-11", p:4, sec:4, q:"E", k:"Animated", ep:"9 episodes", rt:284, cast:"Jeffrey Wright", s:"The Watcher shows how the multiverse plays out when one moment of MCU history goes differently.", ln:["wi2", "mz"]},
+  {id:"bw", ti:"Black Widow", d:"2021-07-09", p:4, sec:4, k:"Film", rt:134, dir:"Cate Shortland", cast:"Scarlett Johansson, Florence Pugh, David Harbour", s:"On the run after Civil War, Natasha Romanoff faces her past and the program that made her.", ln:["cw", "hawk", "tbolts"]},
+  {id:"sc", ti:"Shang-Chi and the Legend of the Ten Rings", d:"2021-09-03", p:4, sec:4, k:"Film", rt:132, dir:"Destin Daniel Cretton", cast:"Simu Liu, Awkwafina, Tony Leung", s:"Shang-Chi is pulled back into the world of his father, leader of the Ten Rings.", ln:["im3", "os5"]},
+  {id:"eter", ti:"Eternals", d:"2021-11-05", p:4, sec:4, k:"Film", rt:156, dir:"Chloé Zhao", cast:"Gemma Chan, Richard Madden, Angelina Jolie", s:"Immortal beings who have lived on Earth for thousands of years reunite to face an ancient enemy.", ln:[]},
+  {id:"hawk", ti:"Hawkeye", sub:"Season 1", d:"2021-11-24", p:4, sec:4, k:"Series", ep:"6 episodes", rt:279, cast:"Jeremy Renner, Hailee Steinfeld, Florence Pugh", s:"Clint Barton teams up with young archer Kate Bishop to make it home for Christmas.", ln:["eg", "bw", "echo"]},
+  {id:"sm1", ti:"Spider-Man", d:"2002-05-03", p:-1, sec:4, q:"F", k:"Film", rt:121, dir:"Sam Raimi", cast:"Tobey Maguire, Willem Dafoe, Kirsten Dunst", s:"Bitten by a spider, Peter Parker becomes Spider-Man and faces the Green Goblin.", nt:"Strongly recommended before No Way Home", ln:[]},
+  {id:"sm2", ti:"Spider-Man 2", d:"2004-06-30", p:-1, sec:4, q:"F", k:"Film", rt:128, dir:"Sam Raimi", cast:"Tobey Maguire, Alfred Molina, Kirsten Dunst", s:"Peter struggles to balance his life with being Spider-Man as Doctor Octopus rises.", nt:"Strongly recommended before No Way Home", ln:[]},
+  {id:"sm3", ti:"Spider-Man 3", d:"2007-05-04", p:-1, sec:4, q:"F", k:"Film", rt:140, dir:"Sam Raimi", cast:"Tobey Maguire, Kirsten Dunst, Topher Grace", s:"An alien suit brings out Peter's dark side while Sandman and Venom close in.", nt:"Strongly recommended before No Way Home", ln:[]},
+  {id:"asm1", ti:"The Amazing Spider-Man", d:"2012-07-03", p:-1, sec:4, q:"F", k:"Film", rt:136, dir:"Marc Webb", cast:"Andrew Garfield, Emma Stone, Rhys Ifans", s:"Peter Parker digs into his parents' past and faces the Lizard.", nt:"Strongly recommended before No Way Home", ln:[]},
+  {id:"asm2", ti:"The Amazing Spider-Man 2", d:"2014-05-02", p:-1, sec:4, q:"F", k:"Film", rt:142, dir:"Marc Webb", cast:"Andrew Garfield, Emma Stone, Jamie Foxx", s:"Spider-Man faces Electro and the Green Goblin as his bond with Gwen Stacy is tested.", nt:"Strongly recommended before No Way Home", ln:[]},
+  {id:"sv1", ti:"Spider-Man: Into the Spider-Verse", d:"2018-12-14", p:-1, sec:4, q:"E", k:"Animated", rt:117, dir:"Bob Persichetti, Peter Ramsey and Rodney Rothman", cast:"Shameik Moore, Hailee Steinfeld, Jake Johnson", s:"Teenager Miles Morales becomes Spider-Man and meets Spider-People from other universes.", nt:"Recommended before No Way Home", ln:[]},
+  {id:"sv2", ti:"Spider-Man: Across the Spider-Verse", d:"2023-06-02", p:-1, sec:4, q:"E", k:"Animated", dir:"Joaquim Dos Santos, Kemp Powers and Justin K. Thompson", cast:"Shameik Moore, Hailee Steinfeld, Oscar Isaac", rt:140, s:"Miles crosses the multiverse and clashes with a society of Spider-People over his fate.", nt:"Recommended before No Way Home", ln:[]},
+  {id:"venom", ti:"Venom", d:"2018-10-05", p:-1, sec:4, q:"C", k:"Film", rt:112, dir:"Ruben Fleischer", cast:"Tom Hardy, Michelle Williams, Riz Ahmed", s:"Reporter Eddie Brock bonds with an alien symbiote that gives him powers and a hungry voice in his head.", nt:"Optional before No Way Home", ln:[]},
+  {id:"venom2", ti:"Venom: Let There Be Carnage", d:"2021-10-01", p:-1, sec:4, q:"C", k:"Film", rt:97, dir:"Andy Serkis", cast:"Tom Hardy, Woody Harrelson, Michelle Williams", s:"Eddie and Venom face a serial killer who becomes the host of the symbiote Carnage.", nt:"Optional before No Way Home", ln:[]},
+  {id:"venom3", ti:"Venom: The Last Dance", d:"2024-10-25", p:-1, sec:4, q:"C", k:"Film", rt:109, dir:"Kelly Marcel", cast:"Tom Hardy, Chiwetel Ejiofor, Juno Temple", s:"Hunted from two worlds, Eddie and Venom go on the run one last time.", nt:"Optional before No Way Home", ln:[]},
+  {id:"morbius", ti:"Morbius", d:"2022-04-01", p:-1, sec:4, q:"C", k:"Film", rt:104, dir:"Daniel Espinosa", cast:"Jared Leto, Matt Smith, Adria Arjona", s:"A scientist's cure for his rare blood disease turns him into a living vampire.", nt:"Optional before No Way Home", ln:[]},
+  {id:"mweb", ti:"Madame Web", d:"2024-02-14", p:-1, sec:4, q:"C", k:"Film", rt:116, dir:"S.J. Clarkson", cast:"Dakota Johnson, Sydney Sweeney, Isabela Merced", s:"A paramedic who can glimpse the future protects three young women from a deadly pursuer.", nt:"Optional before No Way Home", ln:[]},
+  {id:"kraven", ti:"Kraven the Hunter", d:"2024-12-13", p:-1, sec:4, q:"C", k:"Film", rt:127, dir:"J.C. Chandor", cast:"Aaron Taylor-Johnson, Ariana DeBose, Russell Crowe", s:"Kraven sets out to become the world's greatest hunter while settling a score with his father.", nt:"Optional before No Way Home", ln:[]},
+  {id:"nwh", ti:"Spider-Man: No Way Home", d:"2021-12-17", p:4, sec:4, k:"Film", rt:148, dir:"Jon Watts", cast:"Tom Holland, Zendaya, Benedict Cumberbatch", s:"Peter's identity is out, and a spell gone wrong pulls in villains from other universes.", ln:["ffh", "bnd"]},
+  {id:"mk", ti:"Moon Knight", sub:"Season 1", d:"2022-03-30", p:4, sec:4, k:"Series", ep:"6 episodes", rt:287, cast:"Oscar Isaac, May Calamawy, Ethan Hawke", s:"A gift-shop worker with blackouts learns he shares his body with a mercenary serving an Egyptian god.", ln:[]},
+  {id:"mom", ti:"Doctor Strange in the Multiverse of Madness", d:"2022-05-06", p:4, sec:4, k:"Film", rt:127, dir:"Sam Raimi", cast:"Benedict Cumberbatch, Elizabeth Olsen, Xochitl Gomez", s:"Strange protects a teen who can jump between universes from a hunter he knows well.", ln:["ds", "wv"]},
+  {id:"msm", ti:"Ms. Marvel", sub:"Season 1", d:"2022-06-08", p:4, sec:4, k:"Series", ep:"6 episodes", rt:271, cast:"Iman Vellani, Aramis Knight, Matt Lintz", s:"Jersey City teen Kamala Khan, a huge Avengers fan, finds a family bangle that gives her powers.", ln:["marvels"]},
+  {id:"shulk", ti:"She-Hulk: Attorney at Law", sub:"Season 1", d:"2022-08-18", p:4, sec:4, k:"Series", ep:"8/9 episodes", rt:257, cast:"Tatiana Maslany, Jameela Jamil, Ginger Gonzaga", s:"Lawyer Jennifer Walters gets her cousin Bruce's powers and tries to keep her career on track.", ln:["hulk", "ddba1"]},
+  {id:"tlt", ti:"Thor: Love and Thunder", d:"2022-07-08", p:4, sec:4, k:"Film", rt:119, dir:"Taika Waititi", cast:"Chris Hemsworth, Natalie Portman, Christian Bale", s:"Thor's search for inner peace is cut short by Gorr, a killer who hunts gods.", ln:["tr"]},
+  {id:"wbn", ti:"Werewolf by Night", d:"2022-10-07", p:4, sec:4, k:"Special", rt:53, dir:"Michael Giacchino", cast:"Gael García Bernal, Laura Donnelly, Harriet Sansom Harris", s:"Monster hunters gather at a dark castle to compete for a powerful relic.", ln:[]},
+  {id:"bpwf", ti:"Black Panther: Wakanda Forever", d:"2022-11-11", p:4, sec:4, k:"Film", rt:161, dir:"Ryan Coogler", cast:"Letitia Wright, Angela Bassett, Tenoch Huerta", s:"Wakanda mourns its king while a hidden undersea nation rises to challenge it.", ln:["bp", "ih"]},
+  {id:"hs", ti:"The Guardians of the Galaxy Holiday Special", d:"2022-11-25", p:4, sec:4, k:"Special", rt:42, dir:"James Gunn", cast:"Chris Pratt, Dave Bautista, Pom Klementieff", s:"Mantis and Drax fly to Earth to find Peter Quill the perfect Christmas present.", ln:["gotg2", "gotg3"]},
+  {id:"groot1", ti:"I Am Groot", sub:"Season 1", d:"2022-08-10", p:4, sec:4, q:"E", k:"Animated", ep:"5 episodes", rt:20, cast:"Vin Diesel", s:"Short adventures of baby Groot getting into trouble.", ln:["gotg2", "groot2"]},
+  {id:"groot2", ti:"I Am Groot", sub:"Season 2", d:"2023-09-06", p:5, sec:4, q:"E", k:"Animated", ep:"5 episodes", rt:20, cast:"Vin Diesel", s:"More short misadventures of baby Groot.", ln:["groot1"]},
+  {id:"echo", ti:"Echo", sub:"Season 1", d:"2024-01-09", p:5, sec:5, k:"Series", ep:"5 episodes", rt:203, cast:"Alaqua Cox, Chaske Spencer, Vincent D'Onofrio", s:"Maya Lopez goes home to Oklahoma after crossing the Kingpin and reconnects with her roots.", ln:["hawk", "ddba1"]},
+  {id:"quant", ti:"Ant-Man and the Wasp: Quantumania", d:"2023-02-17", p:5, sec:5, k:"Film", rt:124, dir:"Peyton Reed", cast:"Paul Rudd, Evangeline Lilly, Jonathan Majors", s:"Scott Lang's family is pulled into the quantum realm, where Kang the Conqueror is trapped.", ln:["amw", "loki2"]},
+  {id:"gotg3", ti:"Guardians of the Galaxy Vol. 3", d:"2023-05-05", p:5, sec:5, k:"Film", rt:150, dir:"James Gunn", cast:"Chris Pratt, Zoe Saldaña, Dave Bautista", s:"The Guardians race to save Rocket and confront the man who created him.", ln:["gotg2", "hs"]},
+  {id:"si", ti:"Secret Invasion", d:"2023-06-21", p:5, sec:5, k:"Series", ep:"6 episodes", rt:258, cast:"Samuel L. Jackson, Ben Mendelsohn, Kingsley Ben-Adir", s:"Nick Fury comes back to Earth to stop shape-shifting Skrulls who have slipped into the world's governments.", ln:["cm", "marvels"]},
+  {id:"loki2", ti:"Loki", sub:"Season 2", d:"2023-10-05", p:5, sec:5, k:"Series", ep:"6 episodes", rt:297, cast:"Tom Hiddleston, Owen Wilson, Sophia Di Martino", s:"Loki slips through time trying to save the agency and the timeline from collapse.", ln:["loki1", "dw"]},
+  {id:"wi2", ti:"What If...?", sub:"Season 2", d:"2023-12-22", p:5, sec:5, q:"E", k:"Animated", ep:"9 episodes", rt:270, cast:"Jeffrey Wright", s:"The Watcher comes back with more stories from across the multiverse.", ln:["wi1", "wi3"]},
+  {id:"wi3", ti:"What If...?", sub:"Season 3", d:"2024-12-22", p:5, sec:5, q:"E", k:"Animated", ep:"8 episodes", rt:236, cast:"Jeffrey Wright", s:"The final season of the Watcher's multiverse stories.", ln:["wi2", "mz"]},
+  {id:"marvels", ti:"The Marvels", d:"2023-11-10", p:5, sec:5, k:"Film", rt:105, dir:"Nia DaCosta", cast:"Brie Larson, Teyonah Parris, Iman Vellani", s:"Carol Danvers, Monica Rambeau and Kamala Khan swap places whenever they use their powers.", ln:["cm", "msm", "wv"]},
+  {id:"agatha", ti:"Agatha All Along", d:"2024-09-18", p:5, sec:5, k:"Series", ep:"9 episodes", rt:359, cast:"Kathryn Hahn, Joe Locke, Aubrey Plaza", s:"Stripped of her powers, Agatha gathers a coven to walk the dangerous Witches' Road.", ln:["wv", "vq"]},
+  {id:"ih", ti:"Ironheart", d:"2025-06-24", p:5, sec:5, k:"Series", ep:"6 episodes", rt:290, cast:"Dominique Thorne, Anthony Ramos, Lyric Ross", s:"Genius inventor Riri Williams returns to Chicago and gets mixed up with a magic-wielding gang.", ln:["bpwf"]},
+  {id:"xfc", ti:"X-Men: First Class", d:"2011-06-03", p:-1, sec:5, q:"D", k:"Film", rt:132, dir:"Matthew Vaughn", cast:"James McAvoy, Michael Fassbender, Jennifer Lawrence", s:"In 1962, young Charles Xavier and Erik Lehnsherr form the first X-Men team.", ln:[]},
+  {id:"xdofp", ti:"X-Men: Days of Future Past", d:"2014-05-23", p:-1, sec:5, q:"D", k:"Film", rt:132, dir:"Bryan Singer", cast:"Hugh Jackman, James McAvoy, Michael Fassbender", s:"Wolverine is sent back to 1973 to stop the event that dooms mutantkind.", ln:[]},
+  {id:"xapoc", ti:"X-Men: Apocalypse", d:"2016-05-27", p:-1, sec:5, q:"D", k:"Film", rt:144, dir:"Bryan Singer", cast:"James McAvoy, Michael Fassbender, Jennifer Lawrence", s:"The first mutant, Apocalypse, wakes in 1983 and recruits followers to remake the world.", ln:[]},
+  {id:"xdark", ti:"Dark Phoenix", d:"2019-06-07", p:-1, sec:5, q:"D", k:"Film", rt:114, dir:"Simon Kinberg", cast:"Sophie Turner, James McAvoy, Michael Fassbender", s:"A space rescue leaves Jean Grey with a cosmic power she cannot control.", ln:[]},
+  {id:"xow", ti:"X-Men Origins: Wolverine", d:"2009-05-01", p:-1, sec:5, q:"D", k:"Film", rt:107, dir:"Gavin Hood", cast:"Hugh Jackman, Liev Schreiber, Danny Huston", s:"Logan's early life, his feud with his brother and how he got his adamantium claws.", ln:[]},
+  {id:"xmen", ti:"X-Men", d:"2000-07-14", p:-1, sec:5, q:"D", k:"Film", rt:104, dir:"Bryan Singer", cast:"Hugh Jackman, Patrick Stewart, Ian McKellen", s:"Wolverine and Rogue are drawn into the fight between Professor X's team and Magneto.", ln:[]},
+  {id:"x2", ti:"X2: X-Men United", d:"2003-05-02", p:-1, sec:5, q:"D", k:"Film", rt:134, dir:"Bryan Singer", cast:"Hugh Jackman, Patrick Stewart, Ian McKellen", s:"The X-Men and Magneto join forces against a military man who wants every mutant gone.", ln:[]},
+  {id:"x3", ti:"X-Men: The Last Stand", d:"2006-05-26", p:-1, sec:5, q:"D", k:"Film", rt:104, dir:"Brett Ratner", cast:"Hugh Jackman, Halle Berry, Famke Janssen", s:"A mutant cure splits the world as Jean Grey returns as the Phoenix.", ln:[]},
+  {id:"thewolv", ti:"The Wolverine", d:"2013-07-26", p:-1, sec:5, q:"D", k:"Film", rt:138, dir:"James Mangold", cast:"Hugh Jackman, Tao Okamoto, Rila Fukushima", s:"In Japan, a weakened Logan is drawn into a deadly family feud.", ln:[]},
+  {id:"dp1", ti:"Deadpool", d:"2016-02-12", p:-1, sec:5, q:"D", k:"Film", rt:108, dir:"Tim Miller", cast:"Ryan Reynolds, Morena Baccarin, Ed Skrein", s:"A mercenary left scarred and unkillable by an experiment hunts the man who did it.", ln:[]},
+  {id:"dp2", ti:"Deadpool 2", d:"2018-05-18", p:-1, sec:5, q:"D", k:"Film", rt:134, dir:"David Leitch", cast:"Ryan Reynolds, Josh Brolin, Zazie Beetz", s:"Deadpool forms a team to protect a young mutant from the time-travelling soldier Cable.", ln:[]},
+  {id:"newmut", ti:"The New Mutants", d:"2020-08-28", p:-1, sec:5, q:"D", k:"Film", rt:94, dir:"Josh Boone", cast:"Maisie Williams, Anya Taylor-Joy, Charlie Heaton", s:"Five young mutants held in a secret hospital face their worst fears.", ln:[]},
+  {id:"logan", ti:"Logan", d:"2017-03-03", p:-1, sec:5, q:"D", k:"Film", rt:137, dir:"James Mangold", cast:"Hugh Jackman, Patrick Stewart, Dafne Keen", s:"In 2029, an ageing Logan protects a young mutant girl on a run to the border.", ln:[]},
+  {id:"dw", ti:"Deadpool & Wolverine", d:"2024-07-26", p:5, sec:5, k:"Film", rt:128, dir:"Shawn Levy", cast:"Ryan Reynolds, Hugh Jackman, Emma Corrin", s:"The time agency from Loki pulls Deadpool out of his world, and he recruits a Wolverine to save it.", ln:["loki2", "doom"]},
+  {id:"x97a", ti:"X-Men '97", sub:"Season 1", d:"2024-03-20", p:-1, sec:5, q:"E", k:"Animated", ep:"10 episodes", rt:318, s:"The X-Men carry on after Professor X's death, picking up where the 1990s series left off.", ln:[]},
+  {id:"x97b", ti:"X-Men '97", sub:"Season 2", d:"2026-07-01", p:-1, sec:5, q:"E", k:"Animated", ep:"9 episodes", rt:266, s:"The scattered X-Men fight to get home and face a familiar foe.", ln:[]},
+  {id:"bnw", ti:"Captain America: Brave New World", d:"2025-02-14", p:5, sec:5, k:"Film", rt:118, dir:"Julius Onah", cast:"Anthony Mackie, Harrison Ford, Danny Ramirez", s:"Sam Wilson, now Captain America, is caught up in an international incident with the new President.", ln:["fws", "hulk", "tbolts"]},
+  {id:"tbolts", ti:"Thunderbolts*", d:"2025-05-02", p:5, sec:5, k:"Film", rt:127, dir:"Jake Schreier", cast:"Florence Pugh, David Harbour, Sebastian Stan", s:"A group of misfit antiheroes are set up to be wiped out and have to work together to survive.", ln:["bw", "fws", "doom"]},
+  {id:"ddba1", ti:"Daredevil: Born Again", sub:"Season 1", d:"2025-03-04", p:5, sec:5, k:"Series", ep:"9 episodes", rt:430, cast:"Charlie Cox, Vincent D'Onofrio, Margarita Levieva", s:"Matt Murdock and Wilson Fisk collide again after Fisk becomes mayor of New York.", ln:["dd1", "echo", "ddba2"]},
+  {id:"ffs", ti:"The Fantastic Four: First Steps", d:"2025-07-25", p:6, sec:6, k:"Film", rt:115, dir:"Matt Shakman", cast:"Pedro Pascal, Vanessa Kirby, Joseph Quinn", s:"In a retro-futuristic world, Marvel's first family faces Galactus and his herald, the Silver Surfer.", ln:["doom"]},
+  {id:"wm", ti:"Wonder Man", d:"2026-01-27", p:6, sec:6, k:"Series", ep:"8 episodes", rt:249, cast:"Yahya Abdul-Mateen II, Ben Kingsley", s:"Struggling actor Simon Williams hides his powers while trying to land the role of a superhero.", ln:["im3", "os5"]},
+  {id:"ddba2", ti:"Daredevil: Born Again", sub:"Season 2", d:"2026-03-24", p:6, sec:6, k:"Series", ep:"8 episodes", rt:389, cast:"Charlie Cox, Vincent D'Onofrio, Deborah Ann Woll", s:"Matt Murdock takes the fight to Mayor Fisk, who now holds New York in an iron grip.", ln:["ddba1", "olk"]},
+  {id:"olk", ti:"The Punisher: One Last Kill", d:"2026-05-12", p:6, sec:6, k:"Special", cast:"Jon Bernthal", s:"Frank Castle comes back for one more job in a standalone special.", ln:["pun1", "ddba2", "bnd"]},
+  {id:"vq", ti:"VisionQuest", d:"2026-10-14", p:6, sec:6, k:"Series", ep:"8 episodes", rt:430, cast:"Paul Bettany, James Spader", s:"The rebuilt Vision searches for who he is, closing the story that began in WandaVision.", ln:["wv", "agatha", "aou"]},
+  {id:"bnd", ti:"Spider-Man: Brand New Day", d:"2026-07-31", p:6, sec:6, k:"Film", rt:145, dir:"Destin Daniel Cretton", cast:"Tom Holland, Zendaya, Sadie Sink, Jon Bernthal", s:"With the world no longer knowing who he is, Peter Parker starts over as a full-time Spider-Man.", ln:["nwh", "olk"]},
+  {id:"doom", ti:"Avengers: Doomsday", d:"2026-12-18", p:6, sec:6, k:"Film", dir:"Anthony and Joe Russo", cast:"Robert Downey Jr., Chris Hemsworth, Anthony Mackie", rt:151, s:"Heroes from across the multiverse unite against Victor von Doom.", ln:["ffs", "tbolts", "dw"]},
+  {id:"ddba3", ti:"Daredevil: Born Again", sub:"Season 3", d:"2027", p:6, sec:6, k:"Series", cast:"Charlie Cox, Vincent D'Onofrio", s:"The next chapter of Matt Murdock's fight with Wilson Fisk, due in 2027.", ln:[]},
+  {id:"sw", ti:"Avengers: Secret Wars", d:"2027-12-17", p:6, sec:6, k:"Film", dir:"Anthony and Joe Russo", s:"The finale of the Multiverse Saga, due December 17, 2027.", ln:[]},
+  {id:"shield3", ti:"Agents of S.H.I.E.L.D.", sub:"Season 3", d:"2015-09-29", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"22 episodes", rt:941, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"The team hunts newly powered Inhumans and faces an ancient enemy brought back from another planet.", ln:[]},
+  {id:"shield4", ti:"Agents of S.H.I.E.L.D.", sub:"Season 4", d:"2016-09-20", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"22 episodes", rt:958, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"Ghost Rider, life-model androids and a virtual world called the Framework test the team.", ln:[]},
+  {id:"slingshot", ti:"Agents of S.H.I.E.L.D.: Slingshot", d:"2016-12-13", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"6 episodes", rt:27, cast:"Natalia Cordova-Buckley", s:"A short web series following Yo-Yo Rodriguez on a personal mission.", ln:[]},
+  {id:"inh", ti:"Inhumans", sub:"Season 1", d:"2017-09-29", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"8 episodes", rt:341, cast:"Anson Mount, Serinda Swan, Iwan Rheon", s:"The royal family of the Inhumans is forced off the Moon and lands in Hawaii after a coup.", ln:["shield1a"]},
+  {id:"shield5", ti:"Agents of S.H.I.E.L.D.", sub:"Season 5", d:"2017-12-01", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"22 episodes", rt:938, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"The team is thrown into a ruined future and has to find a way back to stop it happening.", ln:[]},
+  {id:"shield6", ti:"Agents of S.H.I.E.L.D.", sub:"Season 6", d:"2019-05-10", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"13 episodes", rt:552, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"With Coulson gone, the team faces an alien threat that wears his face.", ln:[]},
+  {id:"shield7", ti:"Agents of S.H.I.E.L.D.", sub:"Season 7", d:"2020-05-27", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"13 episodes", rt:553, cast:"Clark Gregg, Ming-Na Wen, Chloe Bennet", s:"The final season sends the team jumping through S.H.I.E.L.D.'s history to save its future.", ln:[]},
+  {id:"run1", ti:"Runaways", sub:"Season 1", d:"2017-11-21", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"10 episodes", rt:494, cast:"Rhenzy Feliz, Lyrica Okano, Virginia Gardner", s:"Six teenagers find out their parents run a secret criminal cult and decide to fight back.", ln:[]},
+  {id:"run2", ti:"Runaways", sub:"Season 2", d:"2018-12-21", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"13 episodes", rt:618, cast:"Rhenzy Feliz, Lyrica Okano, Virginia Gardner", s:"On the run from their parents, the teens hide out in Los Angeles and look for a way to stop them.", ln:[]},
+  {id:"run3", ti:"Runaways", sub:"Season 3", d:"2019-12-13", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"10 episodes", rt:482, cast:"Rhenzy Feliz, Lyrica Okano, Virginia Gardner", s:"The final season brings witchcraft and a crossover with Cloak & Dagger.", ln:[]},
+  {id:"cd1", ti:"Cloak & Dagger", sub:"Season 1", d:"2018-06-07", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"10 episodes", rt:427, cast:"Olivia Holt, Aubrey Joseph", s:"Two teenagers from different worlds in New Orleans find powers that work best together.", ln:[]},
+  {id:"cd2", ti:"Cloak & Dagger", sub:"Season 2", d:"2019-04-04", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"10 episodes", rt:418, cast:"Olivia Holt, Aubrey Joseph", s:"Tandy and Tyrone take on a trafficking ring and a dark dimension.", ln:[]},
+  {id:"helst", ti:"Helstrom", sub:"Season 1", d:"2020-10-16", p:0, sec:7, q:"A", bonus:1, k:"Series", ep:"1 season, 10 episodes", cast:"Tom Austen, Sydney Lemmon, Elizabeth Marvel", s:"The children of a serial killer hunt down the worst of humanity, and the demons inside it.", ln:[]},
+  {id:"snoir", ti:"Spider-Noir", d:"2026-05-27", p:-1, sec:8, q:"C", bonus:1, k:"Series", ep:"8 episodes", rt:369, cast:"Nicolas Cage", s:"A down-on-his-luck private eye in 1930s New York is the city's only superhero.", ln:[]},
+  {id:"legion", ti:"Legion", sub:"Seasons 1–3", d:"2017-02-08", p:-1, sec:9, q:"D", bonus:1, k:"Series", ep:"27 episodes", rt:1318, cast:"Dan Stevens, Rachel Keller, Aubrey Plaza", s:"A man told he has schizophrenia learns he may be the most powerful mutant alive.", ln:[]},
+  {id:"mz", ti:"Marvel Zombies", d:"2025-09-24", p:6, sec:10, q:"E", bonus:1, k:"Animated", ep:"4 episodes", rt:126, cast:"Elizabeth Olsen, Iman Vellani, Simu Liu", s:"In a universe overrun by zombie heroes, a group of survivors fights for a way out.", ln:["wi1", "wi3"]},
+  {id:"yfns", ti:"Your Friendly Neighborhood Spider-Man", sub:"Season 1", d:"2025-01-29", p:5, sec:10, q:"E", bonus:1, k:"Animated", ep:"10 episodes", rt:282, cast:"Hudson Thames, Colman Domingo", s:"An animated take on Peter Parker's first year as Spider-Man, with a different mentor.", ln:["hc"]},
+  {id:"xtas", ti:"X-Men: The Animated Series", d:"1992-10-31", p:-1, sec:10, q:"E", bonus:1, k:"Animated", s:"The classic 1990s cartoon that brought the X-Men's biggest comic stories to TV.", ln:[]},
+  {id:"sv3", ti:"Spider-Man: Beyond the Spider-Verse", d:"2027-06-18", p:-1, sec:10, q:"E", bonus:1, k:"Animated", cast:"Shameik Moore, Hailee Steinfeld", s:"The final part of Miles Morales's Spider-Verse story.", ln:[]},
+  {id:"blade1", ti:"Blade", d:"1998-08-21", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:120, dir:"Stephen Norrington", cast:"Wesley Snipes, Stephen Dorff, Kris Kristofferson", s:"A half-vampire hunter takes on a vampire who plans to rule humanity.", ln:[]},
+  {id:"blade2", ti:"Blade II", d:"2002-03-22", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:117, dir:"Guillermo del Toro", cast:"Wesley Snipes, Kris Kristofferson, Ron Perlman", s:"Blade teams up with vampires against a new breed that feeds on both humans and vampires.", ln:[]},
+  {id:"blade3", ti:"Blade: Trinity", d:"2004-12-08", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:113, dir:"David S. Goyer", cast:"Wesley Snipes, Jessica Biel, Ryan Reynolds", s:"Framed for murder, Blade joins a band of hunters to face Dracula himself.", ln:[]},
+  {id:"dd03", ti:"Daredevil", d:"2003-02-14", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:133, dir:"Mark Steven Johnson", cast:"Ben Affleck, Jennifer Garner, Colin Farrell", s:"Blind lawyer Matt Murdock fights crime as Daredevil and meets the deadly Elektra.", ln:[]},
+  {id:"elektra", ti:"Elektra", d:"2005-01-14", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:100, dir:"Rob Bowman", cast:"Jennifer Garner, Goran Višnjić, Terence Stamp", s:"Brought back from death, the assassin Elektra protects a father and daughter from the Hand.", ln:[]},
+  {id:"ff94", ti:"The Fantastic Four", d:"1994", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Oley Sassone", cast:"Alex Hyde-White, Rebecca Staab, Jay Underwood", s:"A low-budget take on Marvel's first family that was never officially released.", ln:[]},
+  {id:"ff05", ti:"Fantastic Four", d:"2005-07-08", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:106, dir:"Tim Story", cast:"Ioan Gruffudd, Jessica Alba, Chris Evans", s:"A space accident gives four people powers, and their sponsor Victor von Doom turns on them.", ln:[]},
+  {id:"ff07", ti:"Fantastic Four: Rise of the Silver Surfer", d:"2007-06-15", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:92, dir:"Tim Story", cast:"Ioan Gruffudd, Jessica Alba, Chris Evans", s:"The Silver Surfer arrives to prepare Earth for its destruction by Galactus.", ln:[]},
+  {id:"ff15", ti:"Fantastic Four", d:"2015-08-07", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:100, dir:"Josh Trank", cast:"Miles Teller, Kate Mara, Michael B. Jordan", s:"Young scientists gain powers after a trip to another dimension goes wrong.", ln:[]},
+  {id:"hulk03", ti:"Hulk", d:"2003-06-20", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:138, dir:"Ang Lee", cast:"Eric Bana, Jennifer Connelly, Sam Elliott", s:"Scientist Bruce Banner's lab accident unleashes a buried rage, and his father has plans for it.", ln:[]},
+  {id:"gr1", ti:"Ghost Rider", d:"2007-02-16", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:123, dir:"Mark Steven Johnson", cast:"Nicolas Cage, Eva Mendes, Wes Bentley", s:"Stunt rider Johnny Blaze sells his soul and becomes the fiery Ghost Rider.", ln:[]},
+  {id:"gr2", ti:"Ghost Rider: Spirit of Vengeance", d:"2012-02-17", p:-1, sec:11, q:"F", bonus:1, k:"Film", rt:96, dir:"Neveldine and Taylor", cast:"Nicolas Cage, Ciarán Hinds, Idris Elba", s:"Johnny Blaze protects a boy the devil wants for himself.", ln:[]},
+  {id:"pun89", ti:"The Punisher", d:"1989", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Mark Goldblatt", cast:"Dolph Lundgren, Louis Gossett Jr.", s:"Frank Castle wages a one-man war on organised crime.", ln:[]},
+  {id:"pun04", ti:"The Punisher", d:"2004-04-16", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Jonathan Hensleigh", cast:"Thomas Jane, John Travolta, Rebecca Romijn", s:"An FBI agent whose family was killed by a crime boss takes revenge as the Punisher.", ln:[]},
+  {id:"punwz", ti:"Punisher: War Zone", d:"2008-12-05", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Lexi Alexander", cast:"Ray Stevenson, Dominic West, Julie Benz", s:"The Punisher faces the disfigured mobster Jigsaw.", ln:[]},
+  {id:"manthing", ti:"Man-Thing", d:"2005-04-30", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Brett Leonard", cast:"Matthew Le Nevez, Rachael Taylor", s:"A swamp creature kills off people threatening its Louisiana home.", ln:[]},
+  {id:"howard", ti:"Howard the Duck", d:"1986-08-01", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Willard Huyck", cast:"Lea Thompson, Jeffrey Jones, Tim Robbins", s:"A talking duck from another planet is pulled to Earth and lands in Cleveland.", ln:[]},
+  {id:"cap44", ti:"Captain America", sub:"Serial", d:"1944-02-05", p:-1, sec:11, q:"F", bonus:1, k:"Series", cast:"Dick Purcell, Lorna Gray", s:"A 15-chapter film serial in which Captain America takes on a masked villain.", ln:[]},
+  {id:"cap90", ti:"Captain America", d:"1990", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Albert Pyun", cast:"Matt Salinger, Scott Paulin", s:"Frozen since World War II, Steve Rogers wakes to fight the Red Skull again.", ln:[]},
+  {id:"fury98", ti:"Nick Fury: Agent of S.H.I.E.L.D.", d:"1998", p:-1, sec:11, q:"F", bonus:1, k:"Film", dir:"Rod Hardy", cast:"David Hasselhoff", s:"A TV movie in which Nick Fury is called back to stop Hydra.", ln:[]},
+  {id:"g1", ti:"Spider-Man: The Animated Series", d:"1994", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The 1990s Spider-Man cartoon with long story arcs and classic villains.", ln:[]},
+  {id:"g2", ti:"Fantastic Four: The Animated Series", d:"1994", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The 1990s Fantastic Four cartoon.", ln:[]},
+  {id:"g3", ti:"Iron Man: The Animated Series", d:"1994", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Tony Stark leads a team against the Mandarin in this 1990s cartoon.", ln:[]},
+  {id:"g4", ti:"The Incredible Hulk", d:"1996", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The 1990s Hulk cartoon, with Bruce Banner on the run.", ln:[]},
+  {id:"g5", ti:"Silver Surfer: The Animated Series", d:"1998", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The Silver Surfer roams the cosmos in this short-lived cartoon.", ln:[]},
+  {id:"g6", ti:"Avengers: United They Stand", d:"1999", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A cartoon about the Avengers line-up led by Ant-Man.", ln:[]},
+  {id:"g7", ti:"Spider-Man Unlimited", d:"1999", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Spider-Man follows Venom and Carnage to a strange Counter-Earth.", ln:[]},
+  {id:"g8", ti:"X-Men: Evolution", d:"2000", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The X-Men as teenagers at high school.", ln:[]},
+  {id:"g9", ti:"Spider-Man: The New Animated Series", d:"2003", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A computer-animated Spider-Man series that follows the 2002 film.", ln:[]},
+  {id:"g10", ti:"The Spectacular Spider-Man", d:"2008", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A much-loved cartoon of Peter Parker's early years as Spider-Man.", ln:[]},
+  {id:"g11", ti:"Wolverine and the X-Men", d:"2009", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Wolverine leads the X-Men after Professor X goes missing.", ln:[]},
+  {id:"g12", ti:"The Avengers: Earth's Mightiest Heroes", d:"2010", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A comic-faithful Avengers cartoon with big multi-part stories.", ln:[]},
+  {id:"g13", ti:"Iron Man", sub:"Marvel Anime", d:"2010", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Tony Stark brings his technology to Japan in this anime series.", ln:[]},
+  {id:"g14", ti:"Wolverine", sub:"Marvel Anime", d:"2011", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Logan heads to Japan to find his lost love in this anime series.", ln:[]},
+  {id:"g15", ti:"X-Men", sub:"Marvel Anime", d:"2011", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The X-Men travel to Japan after a tragedy in this anime series.", ln:[]},
+  {id:"g16", ti:"Blade", sub:"Marvel Anime", d:"2011", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Blade hunts vampires across Asia in this anime series.", ln:[]},
+  {id:"g17", ti:"Ultimate Spider-Man", d:"2012", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A teen Spider-Man trains with S.H.I.E.L.D. alongside other young heroes.", ln:[]},
+  {id:"g18", ti:"Avengers Assemble", d:"2013", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The Avengers reunite in a cartoon that runs alongside the films.", ln:[]},
+  {id:"g19", ti:"Hulk and the Agents of S.M.A.S.H.", d:"2013", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"Hulk leads a team of gamma-powered heroes.", ln:[]},
+  {id:"g20", ti:"Guardians of the Galaxy", d:"2015", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The Guardians' cartoon adventures across space.", ln:[]},
+  {id:"g21", ti:"Spider-Man", d:"2017", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A fresh cartoon take on a young Peter Parker.", ln:[]},
+  {id:"g22", ti:"Marvel's Spider-Man: Maximum Venom", d:"2020", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"The final season of the 2017 Spider-Man cartoon, centred on Venom.", ln:[]},
+  {id:"g23", ti:"Hit-Monkey", d:"2021", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A Japanese snow monkey trained by a ghostly hitman takes on Tokyo's underworld.", ln:[]},
+  {id:"g24", ti:"M.O.D.O.K.", d:"2021", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A stop-motion comedy about the supervillain M.O.D.O.K.'s family life.", ln:[]},
+  {id:"g25", ti:"Moon Girl and Devil Dinosaur", d:"2023", p:-1, sec:12, q:"G", bonus:1, k:"Animated", s:"A teen genius and her giant red dinosaur protect New York's Lower East Side.", ln:[]}
+];
+/* your tracker's order */
+const WATCH = ["eow", "catfa", "os4", "acs1", "acs2", "cm", "im", "im2", "hulk", "os1", "os2", "thor", "av", "os3", "shield1a", "im3", "os5", "tdw", "shield1b", "tws", "shield1c", "gotg", "gotg2", "shield2a", "aou", "shield2b", "dd1", "jj1", "dd2", "lc1", "if1", "def", "pun1", "jj2", "lc2", "if2", "dd3", "pun2", "jj3", "antman", "cw", "bp", "hc", "ds", "tr", "iw", "amw", "eg", "ffh", "wv", "fws", "loki1", "wi1", "bw", "sc", "eter", "hawk", "sm1", "sm2", "sm3", "asm1", "asm2", "sv1", "sv2", "venom", "venom2", "venom3", "morbius", "mweb", "kraven", "nwh", "mk", "mom", "msm", "shulk", "tlt", "wbn", "bpwf", "hs", "groot1", "groot2", "echo", "quant", "gotg3", "si", "loki2", "wi2", "wi3", "marvels", "agatha", "ih", "xfc", "xdofp", "xapoc", "xdark", "xow", "xmen", "x2", "x3", "thewolv", "dp1", "dp2", "newmut", "logan", "dw", "x97a", "x97b", "bnw", "tbolts", "ddba1", "ffs", "wm", "ddba2", "olk", "vq", "bnd", "doom", "ddba3", "sw", "shield3", "shield4", "slingshot", "inh", "shield5", "shield6", "shield7", "run1", "run2", "run3", "cd1", "cd2", "helst", "snoir", "legion", "mz", "yfns", "xtas", "sv3", "blade1", "blade2", "blade3", "dd03", "elektra", "ff94", "ff05", "ff07", "ff15", "hulk03", "gr1", "gr2", "pun89", "pun04", "punwz", "manthing", "howard", "cap44", "cap90", "fury98", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "g12", "g13", "g14", "g15", "g16", "g17", "g18", "g19", "g20", "g21", "g22", "g23", "g24", "g25"];
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), world = $("world"), cardsEl = $("cards"), fx = $("fx"), ctx = fx.getContext("2d"), glowEl = $("glow"), gctx = glowEl.getContext("2d");
+let reduce = document.documentElement.classList.contains("calm");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PH = ["Marvel Television", "Phase One", "Phase Two", "Phase Three", "Phase Four", "Phase Five", "Phase Six"];
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fmtDate = s => { const [y, m, d] = s.split("-").map(Number); return m ? `${MON[m - 1]} ${d}, ${y}` : String(y); };
+const phLabel = d => d.p > 0 ? PH[d.p] : d.p === 0 ? "Marvel Television, no phase" : "Outside the MCU";
+const fmtRt = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`;
+const kindLabel = d => d.q ? `Quest ${d.q}` : d.k;
+const fullTitle = d => d.sub && d.k !== "One-Shot" ? `${d.ti} (${d.sub})` : d.ti;
+const secShort = i => SECS[i].split(" — ")[0];
+const fmtLen = d => [d.ep, d.rt ? fmtRt(d.rt) : ""].filter(Boolean).join(" · ");
+const byId = {};
+DATA.forEach((d, i) => {
+  d.i = i; d.poster_url = null; byId[d.id] = d;
+  let h = 0; for (const c of d.id + d.ti) h = (h * 31 + c.charCodeAt(0)) % 360;
+  d.c1 = `hsl(${h} 55% 22%)`; d.c2 = `hsl(${(h + 48) % 360} 62% 40%)`;
+});
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let mode = store.get("mcu-order-2", "watch") === "release" ? "release" : "watch";
+const seenList = store.get("mcu-watched-v1", []);
+const seen = new Set(Array.isArray(seenList) ? seenList.filter(id => byId[id]) : []);
+let view = "timeline";
+
+/* order: every title gets its own place on the line. Main titles sit on it;
+   side-quest titles run beside it as a branch that leaves the title before
+   them and rejoins the next main title */
+let ORDER = [], MAIN = [], CONN = [], TMAX = 1, TEND = 2;
+const T0 = -1.4, TINTRO = 1.5;
+function computeOrder(m) {
+  ORDER = m === "watch" ? WATCH.map(id => byId[id]) : [...DATA].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i);
+  MAIN = []; CONN = [];
+  let side = -1, prevMain = null, last = null;
+  ORDER.forEach((d, n) => {
+    d.pos = n + 1; d.t = n;
+    /* in watch order the tracker's bonus quests come after Phase 6, on the line itself */
+    d.br = !!d.q && !(m === "watch" && d.bonus);
+    if (!d.br) {
+      d.side = 0; MAIN.push(d);
+      if (last) CONN.push({a: last, b: d});
+      last = null; prevMain = d;
+    } else {
+      /* a new branch starts after a main title. When one side quest follows another,
+         the branch crosses to the other side and carries on from the last card */
+      if (!last) { side = -side; CONN.push({a: prevMain, b: d}); }
+      else { if (last.q !== d.q) side = -side; CONN.push({a: last, b: d}); }
+      d.side = side; last = d;
+    }
+  });
+  TMAX = ORDER.length - 1 + .9; TEND = TMAX + .7;
+}
+computeOrder("release"); DATA.forEach(d => d.rp = d.pos);
+computeOrder("watch"); DATA.forEach(d => d.wp = d.pos);
+computeOrder(mode);
+
+/* timeline cards */
+const cardHTML = d => {
+  const chip = d.q ? `Quest ${d.q}` : d.k !== "Film" ? d.k : "";
+  return `<button class="tile card${d.q ? " tv" : ""}${seen.has(d.id) ? " seen" : ""}" type="button" data-id="${d.id}" tabindex="-1" aria-hidden="true" aria-label="${esc(fullTitle(d))}, ${d.d.slice(0, 4)}${seen.has(d.id) ? ", watched" : ""}" style="--c1:${d.c1};--c2:${d.c2}"><span class="art"></span><span class="ring"></span>${chip ? `<span class="k">${chip}</span>` : ""}<span class="w" aria-hidden="true">✓</span><span class="t">${esc(d.ti)}</span><span class="y">${d.d.slice(0, 4)}${d.sub && d.sub !== d.k ? " · " + esc(d.sub) : ""}</span></button>`;
+};
+cardsEl.innerHTML = ORDER.map(cardHTML).join("");
+const cardOf = {};
+cardsEl.querySelectorAll(".card").forEach(b => cardOf[b.dataset.id] = b);
+/* quality: low-end phones start on a lighter setting, and the page steps down
+   by itself if frames run slow */
+const coarse = matchMedia("(pointer: coarse)").matches;
+const weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3;
+const TIERS = [
+  {q:1.5, gq:.45, strands:3, step:12, parts:45,  crack:.05, fps:30},
+  {q:2,   gq:.55, strands:4, step:9,  parts:110, crack:.10, fps:60},
+  {q:2,   gq:.75, strands:6, step:7,  parts:220, crack:.16, fps:60}
+];
+let tier = weak ? 0 : coarse ? 1 : 2, Q = TIERS[tier];
+document.documentElement.dataset.q = tier;
+function setTier(n) { tier = n; Q = TIERS[n]; document.documentElement.dataset.q = n; sizeCanvas(); }
+
+/* braided strands that weave around the core of the line */
+const STR = Array.from({length: 6}, (_, i) => ({
+  amp: 7 + (i * 37 % 13), f: .009 + (i * 7 % 5) * .004, v: (i % 2 ? -1 : 1) * (1.4 + (i * 13 % 7) * .3),
+  p: i * 1.9, w: 1 + (i % 3) * .35, c: `rgba(255,${150 + i * 12},${50 + i * 10},.7)`
+}));
+const blaze = document.createElement("canvas");
+blaze.width = blaze.height = 128;
+{
+  const g = blaze.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, "rgba(255,250,228,1)"); r.addColorStop(.12, "rgba(255,200,90,.75)");
+  r.addColorStop(.4, "rgba(255,105,15,.24)"); r.addColorStop(1, "rgba(255,60,0,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+}
+
+/* layout */
+let L = {};
+function pos(t, side) {
+  return L.horiz ? {x: t * L.S, y: -t * L.S * L.k + side * L.P} : {x: side * L.P, y: t * L.S};
+}
+const bez = (a, b, c, d, t) => { const m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d; };
+let branches = [];
+function sizeCanvas() {
+  const dpr = devicePixelRatio || 1;
+  L.q = Math.min(Q.q, Math.max(1, dpr));
+  L.gq = Q.gq;
+  fx.width = Math.round(L.vw * L.q); fx.height = Math.round(L.vh * L.q);
+  glowEl.width = Math.round(L.vw * L.gq); glowEl.height = Math.round(L.vh * L.gq);
+}
+function layout() {
+  const vw = innerWidth, vh = innerHeight, horiz = vw >= 880 && vh >= 680;
+  if (horiz) {
+    const H = Math.max(116, Math.min(210, (vh - 330) / 3)), W = H * .72;
+    L = {horiz, W, H, S: W + 92, P: H + 40, k: .085, vw, vh};
+  } else {
+    const W = Math.min(140, (vw - 44) / 3), H = W * 1.45;
+    L = {horiz, W, H, S: H + 56, P: W + 10, vw, vh};
+  }
+  const ts = L.horiz ? Math.round(L.W / 9.2) : Math.max(13.5, Math.min(16, L.W / 8.4));
+  for (const d of DATA) {
+    const side = d.side || 0, p = pos(d.t, side), b = cardOf[d.id];
+    d.x = p.x; d.y = p.y;
+    Object.assign(b.style, {left: p.x - L.W / 2 + "px", top: p.y - L.H / 2 + "px", width: L.W + "px", height: L.H + "px"});
+    b.style.setProperty("--ts", ts + "px");
+  }
+  const a = pos(T0, 0), z = pos(TEND, 0);
+  L.a = a; L.len = Math.hypot(z.x - a.x, z.y - a.y);
+  L.u = {x: (z.x - a.x) / L.len, y: (z.y - a.y) / L.len}; L.n = {x: -L.u.y, y: L.u.x};
+  branches = CONN.map((c, i) => {
+    const b = c.b, sp = c.a ? null : pos(b.t - .6, 0);
+    const x0 = c.a ? c.a.x : sp.x, y0 = c.a ? c.a.y : sp.y, x1 = b.x, y1 = b.y;
+    const cp = L.horiz ? [x0 + (x1 - x0) * .55, y0, x0 + (x1 - x0) * .45, y1] : [x0, y0 + (y1 - y0) * .55, x1, y0 + (y1 - y0) * .45];
+    const pts = []; let len = 0, px = x0, py = y0;
+    for (let k = 0; k <= 24; k++) {
+      const t = k / 24, x = bez(x0, cp[0], cp[2], x1, t), y = bez(y0, cp[1], cp[3], y1, t);
+      len += Math.hypot(x - px, y - py); pts.push({x, y, s: len}); px = x; py = y;
+    }
+    return {pts, len: len || 1, ph: i * 97, t0: c.a ? c.a.t : b.t - .6, t1: b.t,
+      box: [Math.min(x0, x1) - 40, Math.min(y0, y1) - 40, Math.max(x0, x1) + 40, Math.max(y0, y1) + 40]};
+  });
+  sizeCanvas();
+}
+function brPoint(br, s) {
+  const p = br.pts; let i = 1;
+  while (i < p.length - 1 && p[i].s < s) i++;
+  const A = p[i - 1], B = p[i], f = Math.max(0, Math.min(1, (s - A.s) / ((B.s - A.s) || 1)));
+  return {x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f};
+}
+
+/* state: the page never scrolls; wheel, swipe, keys and buttons move this goal,
+   so it works the same in any frame or app */
+let fling = 0, vel = 0, holding = false;
+let start = performance.now(), cur = T0, goal = TINTRO, cam = {x: 0, y: 0}, last = cur;
+const lit = {};
+const clampT = t => Math.max(TINTRO, Math.min(TMAX, t));
+function target() {
+  const el = (performance.now() - start) / (reduce ? 3800 : 2600);
+  if (el >= 1) return goal;
+  const e = 1 - Math.pow(1 - el, 3);
+  return Math.max(T0 + e * (TINTRO - T0), goal > TINTRO + .001 ? goal : -99);
+}
+const P = s => ({x: L.a.x + L.u.x * s, y: L.a.y + L.u.y * s});
+const sOf = t => (t - T0) / (TEND - T0) * L.len;
+function litAt(d) { return cur >= d.t - .02; }
+
+/* sparks and crackles */
+const parts = [], cracks = [];
+function emit(x, y, n, speed, spread, life) {
+  if (reduce) return;
+  for (let i = 0; i < n && parts.length < Q.parts; i++) {
+    const a = Math.random() * 6.283, s = speed * (.3 + Math.random());
+    parts.push({x, y, vx: Math.cos(a) * s * spread[0], vy: Math.sin(a) * s * spread[1] - .4, life: 0, max: life * (.5 + Math.random()), w: .8 + Math.random() * 1.6});
+  }
+}
+function crack(s) {
+  if (cracks.length > 9) return;
+  const o = P(s), dir = Math.random() < .5 ? -1 : 1, len = 18 + Math.random() * 50, pts = [o];
+  let x = o.x, y = o.y;
+  for (let i = 1; i <= 4; i++) {
+    const along = (Math.random() - .3) * len * .35, out = dir * len / 4;
+    x += L.u.x * along + L.n.x * out + (Math.random() - .5) * 8;
+    y += L.u.y * along + L.n.y * out + (Math.random() - .5) * 8;
+    pts.push({x, y});
+  }
+  cracks.push({pts, life: 0, max: 8 + Math.random() * 10});
+}
+const wave = t => Math.sin(t * 1.7) * .5 + Math.sin(t * 3.9 + 1) * .3 + Math.sin(t * 7.3 + 2) * .2;
+/* two layers: soft glow drawn at low resolution (it is blurry anyway, so it
+   costs little), and the thin core, strands and sparks drawn sharp at the
+   screen's own resolution */
+function line(c, x0, y0, x1, y1, w, col) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+function prep(c, el, q) {
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, el.width, el.height);
+  c.setTransform(q, 0, 0, q, -cam.x * q, -cam.y * q);
+  c.globalCompositeOperation = "lighter";
+  c.lineCap = "round"; c.lineJoin = "round";
+}
+function draw(time, sTip, tip) {
+  prep(ctx, fx, L.q); prep(gctx, glowEl, L.gq);
+  const fl = reduce ? 1 : .84 + .16 * wave(time * 4);
+  /* part of the main line that is on screen */
+  let s0 = 1e9, s1 = -1e9;
+  for (const [cx, cy] of [[0, 0], [L.vw, 0], [0, L.vh], [L.vw, L.vh]]) {
+    const s = (cam.x + cx - L.a.x) * L.u.x + (cam.y + cy - L.a.y) * L.u.y;
+    s0 = Math.min(s0, s); s1 = Math.max(s1, s);
+  }
+  const sFar = Math.min(L.len, s1 + 60);
+  s0 = Math.max(0, s0 - 60); s1 = Math.min(sTip, s1 + 60);
+  /* faint path still to come, ahead of the tip */
+  if (sFar > sTip) { const A = P(sTip), B = P(sFar); line(gctx, A.x, A.y, B.x, B.y, 10, "rgba(255,90,10,.05)"); line(ctx, A.x, A.y, B.x, B.y, 1.2, `rgba(255,150,60,${.16 + .06 * fl})`); }
+  /* branches */
+  for (const br of branches) {
+    const f = Math.max(0, Math.min(1, (cur - br.t0) / (br.t1 - br.t0)));
+    if (f <= 0) continue;
+    const b = br.box;
+    if (b[2] < cam.x || b[0] > cam.x + L.vw || b[3] < cam.y || b[1] > cam.y + L.vh) continue;
+    const end = f * br.len, e = brPoint(br, end);
+    for (const c of [gctx, ctx]) {
+      c.beginPath(); c.moveTo(br.pts[0].x, br.pts[0].y);
+      for (const p of br.pts) { if (p.s > end) break; c.lineTo(p.x, p.y); }
+      c.lineTo(e.x, e.y);
+    }
+    gctx.strokeStyle = "rgba(255,90,10,.16)"; gctx.lineWidth = 18; gctx.stroke();
+    gctx.strokeStyle = `rgba(220,90,15,${.7 * fl})`; gctx.lineWidth = 6; gctx.stroke();
+    ctx.strokeStyle = "rgba(255,200,130,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
+    if (f < 1) { if (Math.random() < .5) emit(e.x, e.y, 1, 1.4, [1, 1], 26); }
+    else {
+      const s = (time * (reduce ? 40 : 150) + br.ph) % (br.len + 140);
+      if (s < br.len) { const A = brPoint(br, Math.max(0, s - 26)), B = brPoint(br, s); line(gctx, A.x, A.y, B.x, B.y, 10, "rgba(255,150,40,.3)"); line(ctx, A.x, A.y, B.x, B.y, 2.6, "rgba(255,240,200,.9)"); }
+    }
+  }
+  if (s1 > s0) {
+    const A = P(s0), B = P(s1), n = L.n;
+    /* soft glow, flickering */
+    line(gctx, A.x, A.y, B.x, B.y, 46 * fl, "rgba(255,80,0,.09)");
+    line(gctx, A.x, A.y, B.x, B.y, 22 * fl, "rgba(255,105,10,.2)");
+    line(gctx, A.x, A.y, B.x, B.y, 9, `rgba(255,135,30,${.6 * fl})`);
+    /* braided strands, sharp */
+    const step = Q.step, sp = reduce ? .25 : 1;
+    for (let i = 0; i < Q.strands; i++) {
+      const S = STR[i];
+      ctx.beginPath();
+      for (let s = s0; ; s += step) {
+        if (s > s1) s = s1;
+        const taper = Math.max(0, Math.min(1, (sTip - s) / 90, s / 60));
+        const o = S.amp * taper * Math.sin(s * S.f + time * S.v * sp + S.p) * (.65 + .35 * Math.sin(s * .004 + time * .7 * sp + i));
+        const x = L.a.x + L.u.x * s + n.x * o, y = L.a.y + L.u.y * s + n.y * o;
+        s === s0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        if (s === s1) break;
+      }
+      ctx.strokeStyle = S.c; ctx.lineWidth = S.w; ctx.stroke();
+    }
+    /* bright core, sharp */
+    line(ctx, A.x, A.y, B.x, B.y, 3.2, "rgba(255,215,140,.9)");
+    line(ctx, A.x, A.y, B.x, B.y, 1.2, "rgba(255,252,235,1)");
+    /* energy pulses flowing toward the tip */
+    const gap = 300, off = (time * (reduce ? 60 : 280)) % gap;
+    for (let s = off; s < sTip; s += gap) {
+      if (s < s0 - 40 || s > s1 + 40) continue;
+      const k = Math.min(1, (sTip - s) / 60), C = P(Math.max(0, s - 40)), D = P(s);
+      line(gctx, C.x, C.y, D.x, D.y, 16, `rgba(255,140,30,${.3 * k})`);
+      line(ctx, C.x, C.y, D.x, D.y, 4, `rgba(255,245,210,${.9 * k})`);
+    }
+  }
+  /* crackles */
+  for (let i = cracks.length - 1; i >= 0; i--) {
+    const c = cracks[i]; c.life++;
+    if (c.life > c.max) { cracks.splice(i, 1); continue; }
+    const k = 1 - c.life / c.max;
+    for (const x of [gctx, ctx]) { x.beginPath(); x.moveTo(c.pts[0].x, c.pts[0].y); for (const p of c.pts) x.lineTo(p.x, p.y); }
+    gctx.strokeStyle = `rgba(255,120,20,${.35 * k})`; gctx.lineWidth = 5; gctx.stroke();
+    ctx.strokeStyle = `rgba(255,232,175,${k})`; ctx.lineWidth = 1; ctx.stroke();
+  }
+  /* sparks, sharp */
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life++;
+    if (p.life > p.max) { parts.splice(i, 1); continue; }
+    p.x += p.vx; p.y += p.vy; p.vx *= .965; p.vy = p.vy * .965 + .03;
+    const k = 1 - p.life / p.max;
+    line(ctx, p.x, p.y, p.x - p.vx * 2.2, p.y - p.vy * 2.2, p.w * k + .3, `rgba(255,${120 + 120 * k | 0},${40 + 160 * k * k | 0},${k})`);
+  }
+  /* blazing tip: soft halo on the glow layer, small hot core kept sharp */
+  const R = (reduce ? 62 : 72) * fl;
+  gctx.drawImage(blaze, tip.x - R, tip.y - R, R * 2, R * 2);
+  ctx.drawImage(blaze, tip.x - R * .28, tip.y - R * .28, R * .56, R * .56);
+}
+
+/* hud */
+const nowEl = $("now"), prevB = $("prev"), nextB = $("next");
+let hudKey = "";
+function hud() {
+  const on = ORDER.filter(d => lit[d.id]), m = on.filter(d => !d.br).pop() || MAIN[0];
+  const key = m.id + on.length + mode + (goal <= TINTRO + .01) + (goal >= TMAX - .01);
+  if (key === hudKey) return;
+  hudKey = key;
+  nowEl.innerHTML = `${esc(mode === "watch" ? secShort(m.sec) : phLabel(m))} · ${m.d.slice(0, 4)}<small>${on.length} of ${DATA.length} lit · ${mode} order</small>`;
+  say(`${fullTitle(m)}, ${on.length} of ${DATA.length} lit`);
+  prevB.disabled = goal <= TINTRO + .01;
+  nextB.disabled = goal >= TMAX - .01;
+}
+
+/* frame loop */
+let prevNow = performance.now(), lastDraw = 0, slow = [], cool = 0, lastTf = "";
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (view !== "timeline") { prevNow = now; return; }
+  const dt = Math.min(100, now - prevNow); prevNow = now;
+  /* step quality down if frames keep running slow */
+  if (!document.hidden && dt < 100) {
+    slow.push(dt);
+    if (slow.length >= 45) {
+      const avg = slow.reduce((a, b) => a + b, 0) / slow.length; slow = [];
+      if (avg > 24 && tier > 0 && now > cool) { setTier(tier - 1); cool = now + 2500; }
+    }
+  }
+  if (Q.fps < 60 && now - lastDraw < 30) return;
+  const steps = Math.min(4, (now - lastDraw) / 16.7 || 1); lastDraw = now;
+  /* momentum after a flick */
+  if (fling) {
+    const ms = steps * 16.7, ng = clampT(goal + fling * ms);
+    if (ng === goal) fling = 0; else goal = ng;
+    fling *= Math.pow(.95, steps);
+    if (Math.abs(fling) < .00005) fling = 0;
+  }
+  const direct = holding || fling;
+  const tg = target();
+  cur = direct && performance.now() - start > 2600 ? tg : cur + (tg - cur) * (1 - Math.pow(1 - (reduce ? .06 : .09), steps));
+  if (Math.abs(tg - cur) < .0005) cur = tg;
+  const sTip = Math.max(0, sOf(cur)), tip = P(sTip);
+  /* camera follows the tip */
+  if (L.horiz) {
+    cam.x = Math.max(L.a.x - 10, tip.x - L.vw * .6);
+    cam.y = tip.y - (L.vh + 70) / 2;
+  } else {
+    cam.x = -L.vw / 2;
+    cam.y = Math.max(L.a.y - 40, tip.y - L.vh * .76);
+  }
+  const tf = `translate3d(${(-cam.x).toFixed(1)}px,${(-cam.y).toFixed(1)}px,0)`;
+  if (tf !== lastTf) { world.style.transform = tf; lastTf = tf; }
+  for (const d of DATA) {
+    const on = litAt(d), b = cardOf[d.id];
+    /* posters load a few cards ahead of the light instead of all 183 at once */
+    if (!d.near && (Math.abs(d.t - cur) < 12 || Math.abs(d.t - goal) < 12)) { d.near = 1; b.classList.add("near"); }
+    if (on !== !!lit[d.id]) {
+      lit[d.id] = on;
+      b.classList.toggle("lit", on);
+      b.tabIndex = on ? 0 : -1;
+      b.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on && !reduce) { b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
+      if (on) emit(d.x, d.y, tier ? 24 : 10, 3.2, [1.6, 1.1], 40);
+    }
+  }
+  /* sparks and crackles, more when the tip moves */
+  const mv = Math.abs(cur - last) > .002; last = cur;
+  const time = reduce ? 0 : now / 1000;
+  emit(tip.x, tip.y, mv ? (tier ? 4 : 2) : (Math.random() < .6 ? 1 : 0), mv ? 3 : 1.6, [1.3, 1], 34);
+  if (!reduce && sTip > 20) {
+    if (Math.random() < Q.crack * (mv ? 4 : 2)) crack(Math.max(0, sTip - Math.random() * 70));
+    if (Math.random() < Q.crack) crack(Math.random() * sTip);
+    if (Math.random() < Q.crack * 2) { const e = P(Math.random() * sTip); emit(e.x, e.y, 1, .6, [1, 1], 50); }
+  }
+  draw(time, sTip, tip);
+  hud();
+}
+
+/* controls: each stop rests the blazing tip in the gap after a card */
+let stops = [];
+function makeStops() { stops = ORDER.map(d => d.t + .5).sort((a, b) => a - b).filter((t, i, a) => !i || t - a[i - 1] > .15); }
+makeStops();
+function step(dir) {
+  nextB.classList.remove("nudge");
+  if (dir > 0) goal = clampT(stops.find(t => t > goal + .02) ?? TMAX);
+  else goal = clampT([...stops].reverse().find(t => t < goal - .1) ?? TINTRO);
+}
+nextB.addEventListener("click", () => step(1));
+prevB.addEventListener("click", () => step(-1));
+$("replay").addEventListener("click", () => { start = performance.now(); cur = T0; goal = TINTRO; parts.length = 0; fling = 0; });
+stage.addEventListener("wheel", e => {
+  if (view !== "timeline") return;
+  e.preventDefault();
+  const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? L.vh : 1;
+  const dv = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  goal = clampT(goal + dv * k / (L.S * 1.1));
+  if (dv > 0) nextB.classList.remove("nudge");
+}, {passive: false});
+/* swipe and drag: the timeline follows the finger one to one, then glides */
+let drag = null, dragged = false;
+stage.addEventListener("scroll", () => { stage.scrollTop = stage.scrollLeft = 0; });
+stage.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button) return;
+  drag = {sx: e.clientX, sy: e.clientY, t: performance.now(), g: goal};
+  dragged = false; fling = 0; vel = 0;
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const tx = e.clientX - drag.sx, ty = e.clientY - drag.sy;
+  if (!dragged && Math.hypot(tx, ty) < 6) return;
+  if (!dragged) { dragged = true; drag.axis = Math.abs(tx) > Math.abs(ty) ? "x" : "y"; }
+  holding = true;
+  const tot = drag.axis === "x" ? -tx : -ty;
+  const ng = clampT(drag.g + tot / L.S), now = performance.now(), dt = Math.max(1, now - drag.t);
+  vel = vel * .6 + ((ng - goal) / dt) * .4;
+  goal = ng; drag.t = now;
+  if (tot > 0) nextB.classList.remove("nudge");
+});
+function endDrag() {
+  if (dragged && performance.now() - drag.t < 90) fling = Math.max(-.012, Math.min(.012, vel));
+  drag = null; holding = false;
+}
+addEventListener("pointerup", () => { if (drag) endDrag(); });
+addEventListener("pointercancel", () => { if (drag) endDrag(); });
+cardsEl.addEventListener("click", e => {
+  if (dragged && e.detail) { e.stopPropagation(); e.preventDefault(); dragged = false; return; }
+  dragged = false;
+  const b = e.target.closest(".card"); if (b) openDetails(b.dataset.id, b);
+}, true);
+addEventListener("keydown", e => {
+  if (view !== "timeline" || e.altKey || e.ctrlKey || e.metaKey) return;
+  const onBtn = e.target.closest && e.target.closest("button,input");
+  if (["ArrowDown","ArrowRight","PageDown"].includes(e.key) || (e.key === " " && !onBtn)) { e.preventDefault(); step(1); }
+  else if (["ArrowUp","ArrowLeft","PageUp"].includes(e.key)) { e.preventDefault(); step(-1); }
+  else if (e.key === "Home") { e.preventDefault(); goal = TINTRO; }
+  else if (e.key === "End") { e.preventDefault(); goal = TMAX; }
+});
+
+/* light the cards for the tip's place without flashes, after a jump */
+function syncLit() {
+  for (const d of DATA) {
+    const on = cur >= d.t - .02, b = cardOf[d.id];
+    lit[d.id] = on; b.classList.toggle("lit", on); b.classList.remove("flash");
+    b.tabIndex = on ? 0 : -1; b.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+  hudKey = "";
+}
+
+/* watch or release order */
+function setOrder(m) {
+  if (m === mode) return;
+  const keep = [...ORDER].reverse().find(d => lit[d.id] && !d.br) || MAIN[0];
+  mode = m; store.set("mcu-order-2", m);
+  computeOrder(m); makeStops(); layout();
+  cardsEl.append(...ORDER.map(d => cardOf[d.id]));
+  start = performance.now() - 1e5; fling = 0;
+  goal = clampT(keep.t + .5); cur = Math.max(T0, goal - 1.5);
+  syncLit(); updateChrome();
+  if (view === "browse") renderBrowse();
+  if (view === "title") renderTitle(curTitle, true);
+  if (view === "posters") pick(sel, "auto");
+}
+function updateChrome() {
+  document.querySelectorAll("[data-o]").forEach(b => b.setAttribute("aria-pressed", b.dataset.o === mode ? "true" : "false"));
+  document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === view || (view === "title" && b.dataset.go === backView) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+}
+
+/* spoken updates for screen readers, once things settle */
+let sayT, saidLast = "";
+function say(t) { clearTimeout(sayT); sayT = setTimeout(() => { if (t !== saidLast) $("say").textContent = saidLast = t; }, 500); }
+
+/* a short message with buttons: toast("Marked 5", [["Undo", fn]]) */
+let toastT;
+function toast(msg, acts = [], ms = 7000) {
+  const el = $("toast"); clearTimeout(toastT);
+  el.innerHTML = `<span>${esc(msg)}</span>` + acts.map(([t], i) => `<button type="button" class="${i ? "" : "main"}">${esc(t)}</button>`).join("");
+  el.hidden = true; void el.offsetWidth; el.hidden = false; say(msg);
+  [...el.querySelectorAll("button")].forEach((b, i) => b.addEventListener("click", () => { el.hidden = true; acts[i][1] && acts[i][1](); }));
+  toastT = setTimeout(function hide() { if (el.matches(":hover,:focus-within")) toastT = setTimeout(hide, 1500); else el.hidden = true; }, ms);
+}
+/* embers thrown from a button */
+function sparks(el) {
+  if (reduce || !el.animate) return;
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("i"); p.className = "spark"; document.body.appendChild(p);
+    p.style.left = r.left + r.width * Math.random() + "px"; p.style.top = r.top + r.height * (.2 + Math.random() * .6) + "px";
+    const x = (Math.random() - .5) * 130, y = -30 - Math.random() * 80;
+    p.animate([{transform: "none", opacity: 1}, {transform: `translate(${x * .7}px,${y}px) scale(.9)`, opacity: 1, offset: .5}, {transform: `translate(${x}px,${y * .55 + 40}px) scale(.2)`, opacity: 0}],
+      {duration: 750 + Math.random() * 450, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards"}).onfinish = () => p.remove();
+  }
+}
+
+/* watched tracker, saved in this browser. Another tab may have changed the list,
+   so it is read again before each change */
+const TODAY = new Date().toLocaleDateString("en-CA"), out = d => d.d <= TODAY;
+function reloadSeen() {
+  const l = store.get("mcu-watched-v1", []);
+  seen.clear(); (Array.isArray(l) ? l : []).forEach(id => byId[id] && seen.add(id));
+}
+function setSeen(ids, on) {
+  reloadSeen(); ids.forEach(id => on ? seen.add(id) : seen.delete(id));
+  store.set("mcu-watched-v1", [...seen]); paintSeen(ids);
+}
+/* update every place these titles show, without rebuilding the view */
+function paintSeen(ids) {
+  for (const id of ids) {
+    const d = byId[id], on = seen.has(id), b = cardOf[id];
+    b.classList.toggle("seen", on);
+    b.setAttribute("aria-label", `${fullTitle(d)}, ${d.d.slice(0, 4)}${on ? ", watched" : ""}`);
+    document.querySelectorAll(`[data-pick="${id}"],[data-open="${id}"]`).forEach(e => { e.classList.toggle("seen", on); const s = e.querySelector(".sw"); if (s) s.textContent = on ? ", watched" : ""; });
+    document.querySelectorAll(`[data-seen="${id}"]`).forEach(btn => {
+      btn.setAttribute("aria-pressed", on);
+      if (!btn.classList.contains("wbtn")) btn.textContent = on ? "✓ Watched" : "Mark as watched";
+    });
+  }
+  if (view === "browse" && F.w !== "all") renderBrowse(); else progress();
+  heroNext();
+}
+let offerOff = false;
+function toggleSeen(id, btn) {
+  const on = !seen.has(id), d = byId[id];
+  setSeen([id], on);
+  if (btn && btn.isConnected) {
+    btn.classList.remove("seenpop", "on"); void btn.offsetWidth; btn.classList.add("seenpop"); btn.classList.toggle("on", on);
+    if (on) sparks(btn);
+  }
+  /* joining midway through: offer to tick everything before this one too */
+  const gap = on && !offerOff && !d.br ? ORDER.filter(o => o.pos < d.pos && !o.br && !seen.has(o.id) && out(o)).map(o => o.id) : [];
+  if (gap.length > 1) toast(`Watched the ${gap.length} main titles before ${d.ti} too?`, [
+    [`Mark all ${gap.length}`, () => { setSeen(gap, true); toast(`Marked ${gap.length} titles as watched`, [["Undo", () => setSeen(gap, false)]]); }],
+    ["No thanks", () => { offerOff = true; }]], 9000);
+  else if (!on) toast(`${d.ti} is no longer marked as watched`, [["Undo", () => setSeen([id], true)]], 5000);
+}
+addEventListener("storage", e => { if (e.key === "mcu-watched-v1") { const old = [...seen]; reloadSeen(); paintSeen([...new Set([...old, ...seen])]); } });
+/* what to watch next: the first unwatched main title after the furthest watched one */
+function nextUp() {
+  const m = ORDER.filter(d => !d.br && out(d)), far = m.reduce((a, d, i) => seen.has(d.id) ? i : a, -1);
+  return m.slice(far + 1).find(d => !seen.has(d.id)) || m.find(d => !seen.has(d.id)) || null;
+}
+/* bars and counts, weighted by watch time like your tracker */
+function progress() {
+  const tot = DATA.reduce((a, d) => a + (d.rt || 0), 0), done = DATA.reduce((a, d) => a + (seen.has(d.id) ? d.rt || 0 : 0), 0);
+  $("ptxt").textContent = `${seen.size} of ${DATA.length} watched · ${fmtRt(done)} of ${fmtRt(tot)}${done ? ` · ${fmtRt(tot - done)} to go` : ""}`;
+  $("pbar").style.width = (tot ? done / tot * 100 : 0).toFixed(1) + "%";
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const [k, v] = el.dataset.n.split(":"), l = DATA.filter(d => k === "p" ? String(d.sec) === v : d.q === v), n = l.filter(d => seen.has(d.id)).length;
+    el.textContent = `${n}/${l.length}`; el.classList.toggle("full", n === l.length);
+  });
+  const u = nextUp(), box = $("upnext"); if (box.dataset.id === (u ? u.id : "")) return;
+  box.dataset.id = u ? u.id : "";
+  box.innerHTML = u ? `<div class="uncard"><button class="tile near" type="button" data-open="${u.id}" aria-label="${esc(fullTitle(u))}, details" style="--c1:${u.c1};--c2:${u.c2}"><span class="art"></span></button><div><p class="lab">${seen.size ? "Up next" : "Start here"} · #${u.pos}</p><h2>${esc(fullTitle(u))}</h2><p>${[u.d.slice(0, 4), fmtLen(u)].filter(Boolean).join(" · ")}</p><div class="acts"><button type="button" data-seen="${u.id}" aria-pressed="false">Mark as watched</button></div></div></div>` : `<div class="uncard"><p class="lab">All caught up. Every main title that is out is watched.</p></div>`;
+}
+
+/* browse */
+const F = {p: "all", q: "all", k: "all", w: "all"};
+const FILTERS = {
+  fp: ["p", "Phase", [["all", "All"], ...SECS.slice(0, 7).map((s, i) => [String(i), secShort(i)])]],
+  fq: ["q", "Quest", [["all", "All"], ["main", "Main titles"], ...Object.keys(QUESTS).map(q => [q, `${q}: ${QUESTS[q]}`])]],
+  fk: ["k", "Type", [["all", "All"], ["Film", "Films"], ["Series", "Series"], ["Animated", "Animated"], ["One-Shot", "One-Shots"], ["Special", "Specials"]]],
+  fw: ["w", "Show", [["all", "All"], ["unseen", "Not watched"], ["seen", "Watched"]]]
+};
+for (const [el, [key, label, opts]] of Object.entries(FILTERS)) {
+  $(el).innerHTML = `<span>${label}</span>` + opts.map(([v, t]) => `<button type="button" data-f="${key}" data-v="${v}" aria-pressed="${F[key] === v}">${esc(t)}${(key === "p" && v !== "all") || (key === "q" && QUESTS[v]) ? `<i class="n" data-n="${key}:${v}"></i>` : ""}</button>`).join("");
+}
+function renderBrowse() {
+  const q = $("q").value.trim().toLowerCase();
+  /* actors from the full TMDB cast count as a match too */
+  const byCast = new Set(q.length >= 3 ? Object.values(ACT).filter(a => a.name.toLowerCase().includes(q)).flatMap(a => a.ids) : []);
+  const list = ORDER.filter(d =>
+    (F.p === "all" || String(d.sec) === F.p) &&
+    (F.q === "all" || (F.q === "main" ? !d.q : d.q === F.q)) &&
+    (F.k === "all" || d.k === F.k) &&
+    (F.w === "all" || (F.w === "seen") === seen.has(d.id)) &&
+    (!q || `${fullTitle(d)} ${d.cast || ""} ${d.dir || ""}`.toLowerCase().includes(q) || byCast.has(d.id)) &&
+    (!actor || ACT[actor].ids.includes(d.id)));
+  const sug = q.length >= 2 ? Object.entries(ACT).filter(([k, a]) => a.name.toLowerCase().includes(q) || k.includes(slug(q))).sort((a, b) => b[1].ids.length - a[1].ids.length).slice(0, 8) : [];
+  $("asug").innerHTML = sug.length ? `<span>Actors</span>` + sug.map(([k, a]) => `<button type="button" data-actor="${k}" aria-pressed="${k === actor}">${esc(a.name)} · ${a.ids.length}</button>`).join("") : "";
+  $("grid").innerHTML = list.map((d, i) => {
+    const on = seen.has(d.id), chip = d.q ? `Quest ${d.q}` : d.k !== "Film" ? d.k : "";
+    return `<div class="gc" style="--i:${i}"><div class="gp"><button class="tile gcard${d.q ? " tv" : ""}${on ? " seen" : ""}" type="button" data-open="${d.id}" style="--c1:${d.c1};--c2:${d.c2}"><span class="art"></span>${chip ? `<span class="k">${chip}</span>` : ""}<span class="num" aria-hidden="true">#${d.pos}</span><span class="t" aria-hidden="true">${esc(d.ti)}</span><span class="sr">${esc(fullTitle(d))}, ${d.d.slice(0, 4)}<span class="sw">${on ? ", watched" : ""}</span></span></button><button class="wbtn" type="button" data-seen="${d.id}" aria-pressed="${on}" aria-label="Watched: ${esc(fullTitle(d))}"></button></div><div class="cap" aria-hidden="true"><b>${esc(d.ti)}</b><span>${d.d.slice(0, 4)}${d.sub && d.sub !== d.k ? " · " + esc(d.sub) : ""}${out(d) ? "" : " · Not out yet"}</span></div></div>`;
+  }).join("") || `<p class="empty">${F.w === "unseen" && !q && !actor ? "Nothing left to watch here." : "No titles match."}</p>`;
+  lazy($("grid").querySelectorAll(".tile"), $("browse"), "700px");
+  const on = !!(q || actor || Object.values(F).some(v => v !== "all")); $("clr").hidden = !on;
+  const x = (F.k !== "all") + (F.q !== "all"); $("fmore").textContent = "Type and side quest" + (x ? ` (${x})` : ""); $("fmore").classList.toggle("on", !!x);
+  $("count").textContent = `Showing ${list.length} of ${DATA.length}, in ${mode} order`;
+  say($("count").textContent);
+  $("bh").textContent = actor ? `Starring ${ACT[actor].name}` : `All ${DATA.length} titles`;
+  $("stars").hidden = !actor;
+  progress();
+  document.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", F[b.dataset.f] === b.dataset.v ? "true" : "false"));
+}
+$("q").addEventListener("input", renderBrowse);
+$("fmore").addEventListener("click", () => { const x = $("fextra"); x.hidden = !x.hidden; $("fmore").setAttribute("aria-expanded", String(!x.hidden)); });
+/* tiles fill in with staggered pops when you arrive or filter, not on every key */
+function gridIn() { const g = $("grid"); g.classList.remove("enter"); void g.offsetWidth; g.classList.add("enter"); clearTimeout(gridIn.t); gridIn.t = setTimeout(() => g.classList.remove("enter"), 900); }
+/* posters load when their tile comes near the visible part of its scroller */
+const watchers = new Map();
+function lazy(tiles, root, m) {
+  let w = watchers.get(root);
+  if (!w) watchers.set(root, w = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("near"); w.unobserve(e.target); } }), {root, rootMargin: m}));
+  w.disconnect(); tiles.forEach(t => w.observe(t));
+}
+
+/* actors: tap a name and every title they star in lights up, on the timeline,
+   the posters strip and in Browse. Cast comes from each title's main cast */
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const ACT = {};
+DATA.forEach(d => (d.cast || "").split(/,\s*/).map(s => s.trim()).filter(Boolean).forEach(n => { const k = slug(n); (ACT[k] = ACT[k] || {name: n, ids: []}).ids.push(d.id); }));
+let actor = null;
+const actorSet = () => actor ? new Set(ACT[actor].ids) : null;
+function setActor(k) { actor = k && ACT[k] ? k : null; applyActor(); }
+function applyActor() {
+  const set = actorSet();
+  document.body.classList.toggle("act", !!set);
+  for (const [id, b] of Object.entries(cardOf)) { b.classList.toggle("hit", !!set && set.has(id)); b.classList.toggle("dimx", !!set && !set.has(id)); }
+  document.querySelectorAll("#track [data-pick], #rtrack [data-pick]").forEach(b => {
+    const id = b.dataset.pick, on = !set || (id.startsWith("j:") ? (GROUP[id.slice(2)] || []).some(d => set.has(d.id)) : set.has(id));
+    b.classList.toggle("dimx", !on); b.classList.toggle("hit", !!set && on);
+  });
+  if (set) { const n = ACT[actor].ids.length; $("aname").textContent = `${ACT[actor].name} · ${n} ${n > 1 ? "titles" : "title"}`; }
+  if (view === "browse") renderBrowse();
+}
+/* the next or previous title with that actor, from where you are */
+function actorStep(dir) {
+  const set = actorSet(); if (!set) return;
+  const hits = ORDER.filter(d => set.has(d.id));
+  if (view === "posters") {
+    const here = sel && !sel.startsWith("j:") ? byId[sel].pos : sel ? byId[sel.slice(2)].pos + .5 : 0;
+    const n = dir > 0 ? hits.find(d => d.pos > here) : [...hits].reverse().find(d => d.pos < here);
+    if (n) pick(n.id, reduce ? "auto" : "smooth");
+    return;
+  }
+  if (view !== "timeline") { location.hash = "#timeline"; return showAt(hits[0]); }
+  const n = dir > 0 ? hits.find(d => d.t + .5 > goal + .05) : [...hits].reverse().find(d => d.t + .5 < goal - .05);
+  if (n) showAt(n);
+}
+function showAt(d) {
+  goal = clampT(d.t + .5); start = performance.now() - 1e5; fling = 0;
+  if (Math.abs(cur - goal) > 2) { cur = goal - 1.5; syncLit(); }
+}
+
+/* title pages */
+let curTitle = null, backView = "timeline";
+function renderTitle(id, keepFocus) {
+  const d = byId[id]; curTitle = id; sel = id;
+  const i = ORDER.indexOf(d), prev = ORDER[i - 1], next = ORDER[i + 1], on = seen.has(id);
+  const cast = d.cast ? d.cast.split(/,\s*/) : (d.tcast || []).slice(0, 6);
+  const facts = [
+    ["Released", fmtDate(d.d)],
+    ["Order", `#${d.wp} in watch order, #${d.rp} in release order`],
+    ["Tracker section", SECS[d.sec]],
+    d.q ? ["Side quest", `Quest ${d.q}: ${QUESTS[d.q]}`] : null,
+    ["MCU phase", phLabel(d)],
+    d.nt ? ["Tracker note", d.nt] : null,
+    d.dir ? ["Directed by", d.dir] : null
+  ].filter(Boolean);
+  const pre = preOf(d), w = pre.filter(o => seen.has(o.id)).length;
+  $("title").innerHTML = `<div class="tband" id="tband"></div><div class="tp">
+    <button class="back" type="button" data-back>‹ Back</button>
+    <div class="tp-grid">
+      <div class="poster" style="--c1:${d.c1};--c2:${d.c2}"><span class="ring"></span><b>${esc(d.ti)}</b><small>${esc(d.sub || d.k)}</small></div>
+      <div class="tpinfo">
+        <h1 id="tt" tabindex="-1">${esc(fullTitle(d))}</h1>
+        <p class="tmeta">${[d.d.slice(0, 4), d.k, fmtLen(d), `#${d.pos} in ${mode} order`, out(d) ? "" : "Not out yet"].filter(Boolean).map(esc).join(" · ")}</p>
+        <div class="acts">
+          <button type="button" data-seen="${id}" aria-pressed="${on}">${on ? "✓ Watched" : "Mark as watched"}</button>
+          <button type="button" data-show="${id}">Show on the timeline</button>
+        </div>
+        <p class="syn">${esc(d.s)}</p>
+        <div><h2 class="sub">Watch first${pre.length ? ` · ${w} of ${pre.length} watched` : ""}</h2>${linkList(pre, "Nothing needed first: a good place to start.")}</div>
+        ${afterOf(d).length ? `<div><h2 class="sub">Leads to</h2>${linkList(afterOf(d))}</div>` : ""}
+        ${cast.length ? `<div><h2 class="sub">Starring</h2><span class="castl">${cast.map(n => `<button type="button" data-actor="${slug(n)}">${esc(n)}</button>`).join("")}</span></div>` : ""}
+        <div><h2 class="sub">Details</h2><dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
+        <div class="pn">
+          ${prev ? `<button type="button" data-open="${prev.id}">‹ ${esc(fullTitle(prev))}</button>` : "<span></span>"}
+          ${next ? `<button type="button" data-open="${next.id}">${esc(fullTitle(next))} ›</button>` : ""}
+        </div>
+      </div>
+    </div></div>`;
+  document.title = `${fullTitle(d)} (${d.d.slice(0, 4)}) · MCU timeline`;
+  if (!keepFocus) { $("title").scrollTop = 0; $("tt").focus({preventScroll: true}); }
+}
+/* change view: the browser fades between the two, and a poster that is in both
+   (the card you pressed and the big one on the details page) travels between its
+   two places. "from" is the element it starts at, "to" finds where it lands */
+let vtEls = [], vtOn = false;
+const vtClear = () => { vtEls.forEach(e => e.style.viewTransitionName = ""); vtEls = []; };
+const vtMark = e => { if (e) { e.style.viewTransitionName = "poster"; vtEls.push(e); } };
+const onScreen = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight ? e : null; };
+function change(update, from, to) {
+  vtClear();
+  if (!document.startViewTransition || reduce || document.hidden) { update(); return; }
+  vtMark(onScreen(from));
+  vtOn = true;
+  const t = document.startViewTransition(() => { vtClear(); update(); vtMark(onScreen(to && to())); });
+  t.ready.catch(() => {});
+  t.finished.catch(() => {}).then(() => { vtClear(); vtOn = false; });
+}
+const bigPoster = () => document.querySelector("#title .poster");
+/* the text follows once the poster is on its way */
+function titleIn(late) {
+  const x = document.querySelector("#title .tpinfo"); if (!x) return;
+  [...x.children].forEach((c, i) => c.style.setProperty("--n", i));
+  x.classList.toggle("late", late); x.classList.add("swap");
+}
+/* the history entry remembers how many title pages deep we are, so Back returns
+   to the list you came from however many titles you moved through */
+function openDetails(id, from) {
+  if (!byId[id]) return;
+  const depth = view === "title" ? ((history.state && history.state.d) || 0) + (history.state && history.state.d ? 1 : 0) : 1;
+  if (view !== "title") opener = id;
+  change(() => {
+    history.pushState(depth ? {d: depth} : null, "", "#t-" + id);
+    setView("title"); renderTitle(id); titleIn(!!from && !reduce);
+  }, from, bigPoster);
+}
+let opener = null;
+function closeTitle() { const s = history.state; if (s && s.d) history.go(-s.d); else location.hash = "#" + backView; }
+/* the card for this title in a view, for the poster to leave from or return to */
+function tileFor(id) {
+  if (view === "timeline") return lit[id] ? cardOf[id] : null;
+  if (view === "browse") return document.querySelector(`.gcard[data-open="${id}"]`);
+  if (view === "posters") return (qa && rtrack.querySelector(`[data-pick="${id}"]`)) || track.querySelector(`[data-pick="${id}"]`);
+  return null;
+}
+/* watch first: connected titles that come earlier in the order you're using; leads to: later ones */
+const preOf = d => d.ln.map(l => byId[l]).filter(o => o && o.pos < d.pos).sort((a, b) => a.pos - b.pos);
+const afterOf = d => d.ln.map(l => byId[l]).filter(o => o && o.pos > d.pos).sort((a, b) => a.pos - b.pos);
+function linkList(list, empty, attr = "data-open", extra = "") {
+  if (!list.length) return `<p class="note">${empty}</p>`;
+  return `<div class="links">${list.map(o => `<button class="near${seen.has(o.id) ? " seen" : ""}" type="button" ${attr}="${o.id}" style="--c1:${o.c1};--c2:${o.c2}"><span class="art"></span><span>${esc(fullTitle(o))}<small>${o.d.slice(0, 4)} · ${kindLabel(o)}</small></span></button>`).join("")}${extra}</div>`;
+}
+
+/* posters view: the main titles run along the bottom strip. Each side quest is a
+   stop on the line between two cards, where a branch dips down and comes back up.
+   Going down at that stop slides the side quest in as a vertical timeline on the
+   left; going down at its end slides you back to the main line */
+const pv = $("posters");
+let sel = null, stripMade = "", qa = null, GROUP = {}, QOF = {}, MAINS = [], STOPS = [], BEFORE = new Set();
+const track = $("track"), strip = $("strip"), rtrack = $("rtrack"), rscroll = $("rscroll");
+const scHTML = (d, cls = "") => `<button class="tile sc${d.q ? " tv" : ""}${seen.has(d.id) ? " seen" : ""}${cls}" type="button" role="option" tabindex="-1" aria-selected="false" data-pick="${d.id}" style="--c1:${d.c1};--c2:${d.c2}"><span class="art"></span><span class="w" aria-hidden="true">✓</span><span class="t">${esc(d.ti)}</span><span class="y">${d.d.slice(0, 4)}${d.sub && d.sub !== d.k ? " · " + esc(d.sub) : ""}</span><span class="sr sw">${seen.has(d.id) ? ", watched" : ""}</span></button>`;
+const qsOf = g => [...new Set(g.map(d => d.q))];
+const questShort = g => { const qs = qsOf(g); return (qs.length > 1 ? "Quests " : "Quest ") + qs.join("+"); };
+const questLong = g => { const qs = qsOf(g); return qs.length > 1 ? qs.map(q => `Quest ${q}`).join(" + ") : `Quest ${qs[0]}: ${QUESTS[qs[0]]}`; };
+const isJ = id => id && id.startsWith("j:");
+const jAnchor = id => id.slice(2);
+function makeStrip() {
+  GROUP = {}; QOF = {}; BEFORE = new Set(); MAINS = ORDER.filter(d => !d.br); STOPS = [];
+  let anchor = null, pend = [];
+  for (const d of ORDER) {
+    if (!d.br) { if (pend.length) { const a = anchor || d; if (!anchor) BEFORE.add(d.id); (GROUP[a.id] = GROUP[a.id] || []).push(...pend); pend = []; } anchor = d; }
+    else pend.push(d);
+  }
+  if (pend.length && anchor) (GROUP[anchor.id] = GROUP[anchor.id] || []).push(...pend);
+  for (const [a, g] of Object.entries(GROUP)) g.forEach(d => QOF[d.id] = a);
+  let ph = -1, html = "";
+  const jHTML = d => { const g = GROUP[d.id]; return `<div class="si sj"><button class="jn" type="button" role="option" tabindex="-1" aria-selected="false" data-pick="j:${d.id}" aria-label="${questShort(g)}, ${g.length} ${g.length > 1 ? "titles" : "title"}, side quest ${BEFORE.has(d.id) ? "before" : "after"} ${esc(fullTitle(d))}"><span class="jq">${questShort(g)}</span><span class="jc">${g.length} ${g.length > 1 ? "titles" : "title"}</span><b aria-hidden="true">⌄</b></button></div>`; };
+  for (const d of MAINS) {
+    const key = mode === "watch" ? d.sec : d.p, lab = key !== ph ? `<span class="ph">${mode === "watch" ? secShort(d.sec) : phLabel(d)}</span>` : "";
+    ph = key;
+    if (GROUP[d.id] && BEFORE.has(d.id)) { html += jHTML(d); STOPS.push("j:" + d.id); }
+    html += `<div class="si">${lab}${scHTML(d)}</div>`; STOPS.push(d.id);
+    if (GROUP[d.id] && !BEFORE.has(d.id)) { html += jHTML(d); STOPS.push("j:" + d.id); }
+  }
+  track.innerHTML = html;
+  lazy(track.querySelectorAll(".sc"), strip, "0px 900px");
+  stripMade = mode; qa = null; $("rail").inert = true; pv.classList.remove("inq");
+  if (actor) applyActor();
+}
+const hinTop = () => { const h = document.querySelector(".hin"); if (h) h.scrollTop = 0; };
+/* true while the view itself is changing, when the page fade does the work */
+let entering = false;
+/* the title you leave blurs away while the new one comes into focus, so there is
+   never an empty moment between them */
+function ghostHero() {
+  if (reduce || view !== "posters" || entering || !$("sh").textContent) return;
+  const hin = document.querySelector(".hin"), hb = $("hbg");
+  heroEl.querySelectorAll(".ghost").forEach(g => g.remove());
+  const g = hin.cloneNode(true), gb = hb.cloneNode(true);
+  for (const el of [g, gb]) { el.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); el.removeAttribute("id"); el.classList.remove("swap"); el.classList.add("ghost"); el.setAttribute("aria-hidden", "true"); el.inert = true; }
+  Object.assign(g.style, {position: "absolute", margin: "0", top: hin.offsetTop + "px", left: hin.offsetLeft + "px", width: hin.offsetWidth + "px", height: hin.offsetHeight + "px"});
+  g.querySelectorAll(".swap").forEach(e => e.classList.remove("swap"));
+  hb.after(gb); heroEl.appendChild(g); g.scrollTop = hin.scrollTop;
+  setTimeout(() => { g.remove(); gb.remove(); }, 700);
+}
+function swapIn() {
+  if (entering) { hinTop(); return; }
+  const hb = $("hbg"), ht = document.querySelector(".htxt"), hp = $("hposter");
+  for (const el of [hb, ht, hp]) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+  hinTop();
+}
+function renderHero(d) {
+  ghostHero();
+  const hb = $("hbg"), hp = $("hposter");
+  for (const el of [hb, hp]) { el.style.setProperty("--c1", d.c1); el.style.setProperty("--c2", d.c2); }
+  $("hmeta").textContent = [d.d.slice(0, 4), mode === "watch" ? secShort(d.sec) : phLabel(d), d.q ? `Quest ${d.q}: ${QUESTS[d.q]}` : d.k, d.sub && d.sub !== d.k ? d.sub : "", d.rt ? fmtRt(d.rt) : ""].filter(Boolean).join(" · ");
+  $("sh").textContent = d.ti;
+  $("hsyn").textContent = d.s;
+  const on = seen.has(d.id);
+  $("hacts").innerHTML = `<button type="button" data-seen="${d.id}" aria-pressed="${on}">${on ? "✓ Watched" : "Mark as watched"}</button><button type="button" data-open="${d.id}">Details</button>`;
+  heroNext();
+  $("hprel").textContent = "Watch first";
+  $("hpre").innerHTML = linkList(preOf(d), "Nothing needed first: a good place to start.", "data-pick");
+  hp.querySelector("b").textContent = d.ti; hp.querySelector("small").textContent = d.sub || d.k;
+  swapIn();
+}
+/* the label over the title you are up to, and the way on once it is watched */
+function heroNext() {
+  const u = nextUp(), up = $("hup"), old = $("hacts").querySelector(".nextup"), d = sel && !isJ(sel) && byId[sel];
+  up.hidden = !(d && u && u.id === sel); up.textContent = seen.size ? "Up next for you" : "Start here";
+  if (d && u && seen.has(sel) && u.id !== sel) {
+    if (old && old.dataset.pick === u.id) return;
+    if (old) old.remove();
+    const b = document.createElement("button"); b.type = "button"; b.className = "nextup"; b.dataset.pick = u.id; b.textContent = `Up next: ${u.ti} ›`; $("hacts").appendChild(b);
+  } else if (old) old.remove();
+}
+/* the side-quest stop: what the branch holds */
+function renderJunction(a) {
+  ghostHero(); $("hup").hidden = true;
+  const g = GROUP[a], d0 = g[0], hb = $("hbg"), hp = $("hposter"), qs = qsOf(g);
+  for (const el of [hb, hp]) { el.style.setProperty("--c1", d0.c1); el.style.setProperty("--c2", d0.c2); }
+  const rt = g.reduce((s, d) => s + (d.rt || 0), 0), w = g.filter(d => seen.has(d.id)).length;
+  $("hmeta").textContent = [`Side quest ${BEFORE.has(a) ? "before" : "after"} ${fullTitle(byId[a])}`, `${g.length} ${g.length > 1 ? "titles" : "title"}`, rt ? fmtRt(rt) : "", w ? `${w} watched` : ""].filter(Boolean).join(" · ");
+  $("sh").textContent = qs.length > 1 ? qs.map(q => QUESTS[q]).join(" + ") : QUESTS[qs[0]];
+  $("hsyn").textContent = qs.length > 1 ? `Side quests ${qs.join(", ")} in one detour. Press the down arrow to go down the branch, or carry on along the main line.` : `Quest ${qs[0]}. Press the down arrow to go down the branch, or carry on along the main line.`;
+  const nx = rejoin(a);
+  $("hacts").innerHTML = `<button type="button" data-down="${a}">Explore the side quest ⌄</button>${nx ? `<button type="button" data-pick="${nx.id}">Skip to ${esc(nx.ti)} ›</button>` : ""}`;
+  $("hprel").textContent = "In this side quest";
+  $("hpre").innerHTML = linkList(g.slice(0, 4), "", "data-pick", g.length > 4 ? `<button class="more" type="button" data-down="${a}">+${g.length - 4} more</button>` : "");
+  hp.querySelector("b").textContent = questShort(g); hp.querySelector("small").textContent = `${g.length} ${g.length > 1 ? "titles" : "title"}`;
+  swapIn();
+}
+let picking = false;
+function center(sc, it, how, vert) {
+  picking = true;
+  if (vert) { const top = it.offsetTop + it.offsetHeight / 2 - sc.clientHeight / 2; sc.scrollTo ? sc.scrollTo({top, behavior: how}) : sc.scrollTop = top; }
+  else { const left = it.offsetLeft + it.offsetWidth / 2 - sc.clientWidth / 2; sc.scrollTo ? sc.scrollTo({left, behavior: how}) : sc.scrollLeft = left; }
+  clearTimeout(center.t); center.t = setTimeout(() => picking = false, how === "smooth" ? 500 : 50);
+}
+const nextMain = a => MAINS[MAINS.findIndex(d => d.id === a) + 1];
+/* where the side quest rejoins the main line */
+const rejoin = a => BEFORE.has(a) ? byId[a] : nextMain(a);
+let fx0 = 0;
+function flash(cls) {
+  if (reduce) return;
+  pv.classList.remove("dive", "climb"); void pv.offsetWidth; pv.classList.add(cls);
+  clearTimeout(fx0); fx0 = setTimeout(() => pv.classList.remove(cls), 700);
+}
+function openQuest(a) {
+  const g = GROUP[a];
+  qa = a;
+  const top = "";
+  const bot = "";
+  rtrack.innerHTML = top + g.map(x => `<div class="rsi">${scHTML(x)}</div>`).join("") + bot;
+  $("rq").textContent = questShort(g); $("ra").textContent = `${BEFORE.has(a) ? "Before" : "After"} ${byId[a].ti}`;
+  lazy(rtrack.querySelectorAll(".sc"), rscroll, "500px 0px");
+  $("rail").inert = false; measureDock(); pv.classList.add("inq"); flash("dive");
+  if (actor) applyActor();
+  fitRail();
+}
+function closeQuest() { qa = null; $("rail").inert = true; measureDock(); pv.classList.remove("inq"); flash("climb"); }
+function fitRail() {
+  const it = rtrack.querySelector(".rsi"); if (!it) return;
+  const p = Math.max(8, rscroll.clientHeight / 2 - it.offsetHeight / 2);
+  rtrack.style.paddingTop = rtrack.style.paddingBottom = p + "px";
+}
+function pick(id, how) {
+  clearTimeout(pendingMainT); pendingMain = null; clearTimeout(strip.st);
+  const act = document.activeElement, held = pv.contains(act) && act !== document.body, inList = held && !!act.closest("#track,#rtrack");
+  /* side-quest stops differ between the two orders: go to the title it hung from */
+  if (stripMade !== mode) { const first = !stripMade; makeStrip(); if (!first && isJ(id)) id = jAnchor(id); }
+  const j = isJ(id), d = j ? null : byId[id];
+  if (!j && !d) return;
+  if (j && !GROUP[jAnchor(id)]) return pick(jAnchor(id), how);
+  sel = id;
+  const a = d && d.br ? QOF[id] : null;
+  if (a) { if (qa !== a) openQuest(a); }
+  else if (qa) closeQuest();
+  /* the small main line keeps its side-quest stop lit while you are down the branch */
+  const onStrip = a ? "j:" + a : id;
+  for (const b of track.querySelectorAll("[data-pick]")) b.setAttribute("aria-selected", b.dataset.pick === onStrip ? "true" : "false");
+  for (const b of rtrack.querySelectorAll("[data-pick]")) b.setAttribute("aria-selected", a && b.dataset.pick === id && !b.closest(".rend") ? "true" : "false");
+  j ? renderJunction(jAnchor(id)) : renderHero(d);
+  /* keep the main strip on the side-quest stop while you are down the branch */
+  const stripId = a ? "j:" + a : id, mb = track.querySelector(`[data-pick="${stripId}"]`);
+  if (mb && (how || a)) center(strip, mb.parentElement, how || "auto");
+  $("sdown").hidden = !(isJ(id) && !a);
+  if (qa) { fitRail(); const rb = rtrack.querySelector(`.rsi:not(.rend) [data-pick="${id}"]`); if (rb) center(rscroll, rb.parentElement, how || "auto", true); }
+  /* one tab stop per list; focus follows the selection when it was in here */
+  for (const b of pv.querySelectorAll("#track [data-pick],#rtrack [data-pick]")) b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1;
+  if (held && (inList || !act.isConnected || act.closest("[inert]") || !act.offsetWidth)) (a ? rtrack : track).querySelector('[aria-selected="true"]')?.focus({preventScroll: true});
+  say(j ? $("sh").textContent + ", side quest" : `${fullTitle(d)}, ${d.d.slice(0, 4)}, ${d.pos} of ${DATA.length}`);
+  ahead(id);
+}
+/* fetch the neighbours' artwork so the next step never shows an empty hero */
+const fetched = new Set();
+function ahead(id) {
+  const l = qa ? GROUP[qa].map(d => d.id) : STOPS.filter(x => !isJ(x)), i = l.indexOf(id);
+  for (const n of [l[i + 1], l[i - 1]]) { const d = n && byId[n], u = d && d.backdrop_url; if (u && !fetched.has(u)) { fetched.add(u); const im = new Image(); im.src = u; im.decode && im.decode().catch(() => {}); } }
+}
+const go = how => reduce ? "auto" : how || "smooth";
+/* left and right move along the main line, stopping at each side quest */
+function stepMain(dir) {
+  const base = qa ? "j:" + qa : (pendingMain ?? sel), i = STOPS.indexOf(base);
+  if (qa && dir < 0) return pick(base, go());
+  const n = STOPS[Math.max(0, Math.min(STOPS.length - 1, i + dir))]; if (n) pick(n, go());
+}
+/* down goes down the branch and, at its end, back up to the main line */
+function stepQuest(dir) {
+  if (!qa) {
+    if (dir < 0) return;
+    const a = isJ(sel) ? jAnchor(sel) : GROUP[sel] && !BEFORE.has(sel) ? sel : null;
+    if (a) pick(GROUP[a][0].id, go());
+    return;
+  }
+  const g = GROUP[qa], i = g.findIndex(d => d.id === sel);
+  if (i + dir < 0) return pick("j:" + qa, go());
+  if (i + dir >= g.length) { const n = rejoin(qa); if (n) pick(n.id, go()); return; }
+  pick(g[i + dir].id, go());
+}
+/* the Next/Previous arrows: scroll to the next stop freely, like a swipe, and
+   only commit the focus (big poster/background swap) once it settles there -
+   same feel as dragging, instead of jump-cutting the focus on every press */
+let pendingMain = null, pendingMainT;
+function stepMainFree(dir) {
+  const base = qa ? "j:" + qa : (pendingMain ?? sel), i = STOPS.indexOf(base);
+  if (qa && dir < 0) { pendingMain = null; pick(base, go()); return; }
+  const n = STOPS[Math.max(0, Math.min(STOPS.length - 1, i + dir))];
+  if (!n) return;
+  const node = track.querySelector(`[data-pick="${n}"]`);
+  if (!node) { pick(n, go()); return; }
+  clearTimeout(strip.st); pendingMain = n;
+  center(strip, node.parentElement, "smooth");
+  clearTimeout(pendingMainT);
+  pendingMainT = setTimeout(() => { pick(n, undefined); pendingMain = null; }, 520);
+}
+/* snapping: the card nearest the middle of a scroller becomes the pick */
+function nearest(sc, vert) {
+  const mid = vert ? sc.scrollTop + sc.clientHeight / 2 : sc.scrollLeft + sc.clientWidth / 2;
+  let best = null, bd = 1e9;
+  for (const it of sc.querySelectorAll(".si,.rsi")) { const c = vert ? it.offsetTop + it.offsetHeight / 2 : it.offsetLeft + it.offsetWidth / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = it; } }
+  return best && best.querySelector("[data-pick]").dataset.pick;
+}
+for (const [sc, vert] of [[strip, false], [rscroll, true]]) {
+  sc.addEventListener("scroll", () => {
+    if (picking) return;
+    clearTimeout(sc.st);
+    sc.st = setTimeout(() => {
+      if (!vert && qa) return;
+      const id = nearest(sc, vert);
+      if (id && id !== sel) pick(id, vert ? null : undefined);
+    }, 120);
+  }, {passive: true});
+  /* drag with a mouse, like a phone swipe */
+  let drag = null;
+  sc.addEventListener("pointerdown", e => {
+    sc.dragged = false;
+    if (!vert && qa) return;
+    if (e.pointerType !== "mouse" || e.button) return;
+    drag = {p: vert ? e.clientY : e.clientX, l: vert ? sc.scrollTop : sc.scrollLeft, moved: false};
+  });
+  addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dv = (vert ? e.clientY : e.clientX) - drag.p;
+    if (!drag.moved && Math.abs(dv) < 6) return;
+    if (!drag.moved) { drag.moved = true; sc.style.scrollSnapType = "none"; sc.style.cursor = "grabbing"; }
+    vert ? sc.scrollTop = drag.l - dv : sc.scrollLeft = drag.l - dv;
+  });
+  addEventListener("pointerup", () => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null; sc.style.cursor = "";
+    if (moved) { sc.style.scrollSnapType = ""; sc.dragged = true; const id = nearest(sc, vert); if (id) pick(id, "smooth"); }
+  });
+  sc.addEventListener("click", e => { if (sc.dragged) { e.stopPropagation(); e.preventDefault(); sc.dragged = false; } }, true);
+}
+/* mouse wheel or trackpad anywhere on the Posters view: along the main line,
+   or up and down the side quest while one is open */
+let wacc = 0, wlast = 0;
+const hinEl = document.querySelector(".hin");
+$("posters").addEventListener("wheel", e => {
+  /* when the title text is taller than the space above the strip, the wheel scrolls it */
+  if (hinEl.contains(e.target) && hinEl.scrollHeight > hinEl.clientHeight + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    const up = e.deltaY < 0;
+    if (up ? hinEl.scrollTop > 0 : hinEl.scrollTop + hinEl.clientHeight < hinEl.scrollHeight - 1) return;
+  }
+  e.preventDefault();
+  const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+  wacc += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k;
+  const now = performance.now();
+  if (Math.abs(wacc) >= 50 && now - wlast > 110) { qa ? stepQuest(Math.sign(wacc)) : stepMain(Math.sign(wacc)); wacc = 0; wlast = now; }
+  if (now - wlast > 400) wacc *= .5;
+}, {passive: false});
+/* on a phone, swipe the big picture itself: sideways along the main line, up and
+   down through an open side quest */
+{
+  let t0 = null; const zone = document.querySelector(".hero");
+  zone.addEventListener("touchstart", e => { t0 = e.touches.length === 1 && !e.target.closest(".links") ? {x: e.touches[0].clientX, y: e.touches[0].clientY, top: hinEl.scrollTop} : null; }, {passive: true});
+  zone.addEventListener("touchend", e => {
+    if (!t0) return;
+    const x = e.changedTouches[0].clientX - t0.x, y = e.changedTouches[0].clientY - t0.y, s = t0; t0 = null;
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.4) stepMain(x < 0 ? 1 : -1);
+    else if (qa && Math.abs(y) > 45 && Math.abs(y) > Math.abs(x) * 1.4 && hinEl.scrollTop === s.top) stepQuest(y < 0 ? 1 : -1);
+  }, {passive: true});
+}
+/* the poster tilts toward the mouse */
+const heroEl = document.querySelector(".hero"), hpEl = $("hposter");
+heroEl.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || reduce) return;
+  const r = heroEl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  hpEl.style.transform = `perspective(800px) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 12).toFixed(1)}deg)`;
+});
+heroEl.addEventListener("pointerleave", () => { hpEl.style.transform = ""; });
+
+/* the energy line: along the strip with its side-quest loops, or down the rail.
+   Sparks at its tip, and embers drifting through the hero */
+const pfx = $("pfx"), pctx = pfx.getContext("2d");
+let PW = 0, PHt = 0, pq = 1, tipS = null, tipV = null, tipJ = null, embers = [], psp = [], plast = 0;
+function sizePfx() {
+  PW = pv.clientWidth; PHt = pv.clientHeight;
+  pq = Math.min(tier === 0 ? 1.5 : 2, Math.max(1, devicePixelRatio || 1));
+  pfx.width = Math.round(PW * pq); pfx.height = Math.round(PHt * pq);
+  measureDock();
+  if (qa) fitRail();
+}
+/* the strip sits along the bottom; while a side quest is open it glides up and
+   shrinks to a small main line along the top */
+const dockEl = document.querySelector(".dock"), MINI = .5;
+function measureDock() {
+  const h = dockEl.offsetHeight;
+  pv.style.setProperty("--dockh", h + "px");
+  pv.style.setProperty("--lift", -(pv.clientHeight - h - 4) + "px");
+  pv.style.setProperty("--mini", Math.round(h * MINI + 40) + "px");
+  /* the strip keeps its stop in the middle; shift it so that stop lands just to
+     the right of the side-quest rail, where the branch drops down into it */
+  const rl = $("rail"), x0 = strip.offsetLeft + strip.clientWidth / 2, target = rl.offsetLeft + rl.offsetWidth / 2 + (innerWidth < 760 ? 50 : Math.max(70, rl.offsetWidth * .8));
+  pv.style.setProperty("--liftx", Math.round(target - x0 * MINI) + "px");
+}
+addEventListener("resize", () => { if (view === "posters") measureDock(); });
+function curve(c, p, w, col) { c.beginPath(); c.moveTo(p[0], p[1]); c.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+function bzAt(p, t) { const u = 1 - t; return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]]; }
+/* one glowing beam along an axis: soft glow, braided strands, core and pulses.
+   k scales it down for the small main line shown while a side quest is open */
+function beam(c, P, s0, tip, k, time, fl) {
+  if (tip <= s0) return;
+  const seg = (a, z, w, col) => { const A = P(a, 0), Z = P(z, 0); line(c, A[0], A[1], Z[0], Z[1], w, col); };
+  seg(s0, tip, 34 * fl * k, "rgba(255,80,0,.08)");
+  seg(s0, tip, 15 * fl * k, "rgba(255,105,10,.18)");
+  seg(s0, tip, 6 * k, `rgba(255,135,30,${.55 * fl})`);
+  const n = Math.min(Q.strands, k < 1 ? 2 : 4), sp = reduce ? .25 : 1, stp = Math.max(6, Q.step);
+  for (let i = 0; i < n; i++) {
+    const S = STR[i]; c.beginPath();
+    for (let s = s0; ; s += stp) {
+      if (s > tip) s = tip;
+      const taper = Math.max(0, Math.min(1, (tip - s) / 70, (s - s0) / 40));
+      const q = P(s, S.amp * .75 * k * taper * Math.sin(s / k * S.f * 1.3 + time * S.v * sp + S.p));
+      s === s0 ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]);
+      if (s === tip) break;
+    }
+    c.strokeStyle = S.c; c.lineWidth = S.w * Math.max(.6, k); c.stroke();
+  }
+  seg(s0, tip, 2.6 * Math.max(.6, k), "rgba(255,220,150,.95)");
+  seg(s0, tip, 1, "rgba(255,252,235,1)");
+  const gap = 220 * k, off = (time * (reduce ? 50 : 260) * k) % gap;
+  for (let s = s0 + off; s < tip; s += gap) {
+    const q = Math.min(1, (tip - s) / (50 * k));
+    seg(s - 30 * k, s, 12 * k, `rgba(255,140,30,${.25 * q})`);
+    seg(s - 30 * k, s, 3.5 * Math.max(.6, k), `rgba(255,245,210,${.9 * q})`);
+  }
+}
+/* the main line along the strip with its side-quest loops: down to each stop and
+   back up to the next card. Returns where the blaze sits at a selected stop */
+function mainLine(c, pr, k, tip, hereJ, time, fl) {
+  const ref = track.querySelector('.sc:not([aria-selected="true"])') || track.querySelector(".sc");
+  const fr = track.querySelector(".sc").getBoundingClientRect(), rr = ref.getBoundingClientRect();
+  const o = rr.top + rr.height / 2 - pr.top, s0 = Math.max(-30, fr.left + fr.width / 2 - pr.left);
+  const P = (s, d) => [s, o + d];
+  let jtip = null;
+  for (const it of track.querySelectorAll(".sj")) {
+    const nr = it.firstElementChild.getBoundingClientRect();
+    if (nr.right < pr.left - 200 || nr.left > pr.right + 200) continue;
+    const pE = it.previousElementSibling, nE = it.nextElementSibling;
+    const ax = pE ? pE.getBoundingClientRect().right - pr.left + 4 * k : nr.left - pr.left - 30 * k;
+    const bx = nE ? nE.getBoundingClientRect().left - pr.left - 4 * k : nr.right - pr.left + 30 * k;
+    const nx = nr.left + nr.width / 2 - pr.left, ny = nr.top - pr.top - 2 * k;
+    const down = [ax, o, ax + (nx - ax) * .7, o, nx, ny - (ny - o) * .7, nx, ny];
+    const up = [nx, ny, nx, ny - (ny - o) * .7, bx - (bx - nx) * .7, o, bx, o];
+    const here = it.firstElementChild.dataset.pick === hereJ, passed = tip > bx - 2;
+    for (const p of [down, up]) curve(c, p, 1.2, `rgba(255,150,60,${.18 + .06 * fl})`);
+    if (passed || here) {
+      for (const p of passed ? [down, up] : [down]) { curve(c, p, 14 * fl * k, "rgba(255,90,10,.12)"); curve(c, p, 5 * k, `rgba(255,135,30,${.5 * fl})`); curve(c, p, 1.8 * Math.max(.6, k), "rgba(255,235,190,.95)"); }
+      if (passed) {
+        const t = (time * (reduce ? .3 : 1.1) + nx * .01) % 1.6;
+        if (t < 1) { const q = t < .5 ? bzAt(down, t * 2) : bzAt(up, t * 2 - 1); c.fillStyle = "rgba(255,245,210,.9)"; c.beginPath(); c.arc(q[0], q[1], 2.4 * Math.max(.6, k), 0, 6.283); c.fill(); }
+      }
+      if (here) jtip = [nx, ny];
+    }
+  }
+  const SL = PW;
+  line(c, tip, o, SL + 30, o, 8 * k, "rgba(255,90,10,.05)");
+  line(c, tip, o, SL + 30, o, 1.2, `rgba(255,150,60,${.16 + .06 * fl})`);
+  beam(c, P, s0, tip, k, time, fl);
+  return {o, s0, jtip};
+}
+/* how far along the strip the light reaches for a stop or a card */
+function mainTip(id, pr, k) {
+  const b = track.querySelector(`[data-pick="${id}"]`); if (!b) return 0;
+  const br = b.getBoundingClientRect();
+  if (isJ(id)) { const pE = b.parentElement.previousElementSibling; return pE ? pE.getBoundingClientRect().right - pr.left + 4 * k : br.left - pr.left; }
+  return br.right - pr.left + 12 * k;
+}
+function pframe(now) {
+  requestAnimationFrame(pframe);
+  if (view !== "posters" || !sel) return;
+  if (Q.fps < 60 && now - plast < 30) return;
+  const steps = Math.min(4, (now - plast) / 16.7 || 1); plast = now;
+  if (!PW || PW !== pv.clientWidth || PHt !== pv.clientHeight) sizePfx();
+  if (!track.querySelector(".sc")) return;
+  const vert = !!qa, pr = pv.getBoundingClientRect();
+  const time = reduce ? 0 : now / 1000, c = pctx, fl = reduce ? 1 : .84 + .16 * wave(time * 4);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, pfx.width, pfx.height);
+  c.setTransform(pq, 0, 0, pq, 0, 0);
+  c.globalCompositeOperation = "lighter"; c.lineCap = "round"; c.lineJoin = "round";
+  /* the strip's real scale: it shrinks to the top while a side quest is open */
+  const sc0 = track.querySelector(".sc"), kr = track.querySelector('.sc:not([aria-selected="true"])') || sc0, k = Math.max(.3, Math.min(1, kr.getBoundingClientRect().width / ((kr.offsetWidth || 1) * .92)));
+  let tip, s0;
+  if (!vert) {
+    const ts = mainTip(sel, pr, k);
+    const fr = sc0.getBoundingClientRect(); s0 = Math.max(-30, fr.left + fr.width / 2 - pr.left);
+    if (tipV !== false) { tipV = false; tipS = s0; }
+    tipS = tipS == null ? ts : tipS + (ts - tipS) * (1 - Math.pow(1 - (reduce ? .12 : .2), steps));
+    const m = mainLine(c, pr, k, tipS, sel, time, fl);
+    tip = m.jtip || [tipS, m.o];
+  } else {
+    /* the small main line on top stays lit up to this side quest */
+    const m = mainLine(c, pr, k, mainTip("j:" + qa, pr, k), "j:" + qa, time, fl);
+    if (m.jtip) { const R = 22; c.drawImage(blaze, m.jtip[0] - R, m.jtip[1] - R, R * 2, R * 2); }
+    /* and the side quest runs down the rail on the left */
+    const b = rtrack.querySelector(`.rsi:not(.rend) [data-pick="${sel}"]`), node = track.querySelector(`[data-pick="j:${qa}"]`);
+    if (b) {
+      const br = b.getBoundingClientRect(), rs = rscroll.getBoundingClientRect();
+      const o = br.left + br.width / 2 - pr.left, ts = br.bottom - pr.top + 12;
+      s0 = rs.top - pr.top;
+      /* the branch: from the stop on the small line, curving down into the rail */
+      if (node) {
+        const nr = node.getBoundingClientRect(), nx = nr.left + nr.width * .3 - pr.left, ny = nr.bottom - pr.top;
+        const drop = Math.max(30, s0 - ny), bp = [nx, ny, nx, ny + drop * .75, o, s0 - drop * .9, o, s0];
+        /* and the way back: from under the last card, round and up to the stop */
+        const last = rtrack.querySelector(".rsi:last-child .sc");
+        if (last) {
+          const lr = last.getBoundingClientRect(), sy = lr.bottom - pr.top + 6, ex = nr.left + nr.width * .7 - pr.left;
+          const dip = Math.min(90, Math.max(40, PHt - sy - 20)), rp = [o, sy, o, sy + dip, ex, sy + dip, ex, ny];
+          const atEnd = rtrack.querySelector(".rsi:last-child [data-pick]").dataset.pick === sel;
+          curve(c, rp, 1.4, `rgba(255,150,60,${.22 + .08 * fl})`);
+          if (atEnd) { curve(c, rp, 18 * fl, "rgba(255,80,0,.07)"); curve(c, rp, 4, `rgba(255,135,30,${.5 * fl})`); curve(c, rp, 1.6, "rgba(255,235,190,.9)"); }
+          const t2 = (time * (reduce ? .2 : .7) + .5) % 1.4;
+          if (t2 < 1) { const q = bzAt(rp, t2), q2 = bzAt(rp, Math.max(0, t2 - .05)); line(c, q2[0], q2[1], q[0], q[1], atEnd ? 8 : 5, `rgba(255,140,30,${atEnd ? .3 : .16})`); line(c, q2[0], q2[1], q[0], q[1], 2, `rgba(255,245,210,${atEnd ? .9 : .5})`); }
+        }
+        curve(c, bp, 26 * fl, "rgba(255,80,0,.08)"); curve(c, bp, 11 * fl, "rgba(255,105,10,.2)");
+        curve(c, bp, 4.5, `rgba(255,135,30,${.6 * fl})`); curve(c, bp, 2, "rgba(255,225,165,.95)"); curve(c, bp, .9, "rgba(255,252,235,1)");
+        const t = (time * (reduce ? .25 : .9)) % 1.3;
+        if (t < 1) { const q = bzAt(bp, t), q2 = bzAt(bp, Math.max(0, t - .06)); line(c, q2[0], q2[1], q[0], q[1], 10, "rgba(255,140,30,.3)"); line(c, q2[0], q2[1], q[0], q[1], 3, "rgba(255,245,210,.95)"); }
+      }
+      if (tipV !== true) { tipV = true; tipS = s0; }
+      tipS = tipS == null ? ts : tipS + (ts - tipS) * (1 - Math.pow(1 - (reduce ? .12 : .2), steps));
+      const P = (s, d) => [o + d, s];
+      const lc = rtrack.querySelector(".rsi:last-child .sc"), endY = lc ? lc.getBoundingClientRect().bottom - pr.top + 6 : PHt + 30;
+      if (endY > tipS) { line(c, o, tipS, o, endY, 8, "rgba(255,90,10,.05)"); line(c, o, tipS, o, endY, 1.2, `rgba(255,150,60,${.16 + .06 * fl})`); }
+      beam(c, P, s0, tipS, 1, time, fl);
+      tip = [o, tipS];
+    }
+  }
+  if (!tip) { c.globalCompositeOperation = "source-over"; return; }
+  tipJ = tipJ && !reduce ? [tipJ[0] + (tip[0] - tipJ[0]) * .3, tipJ[1] + (tip[1] - tipJ[1]) * .3] : tip;
+  const T = tipJ;
+  /* sparks at the tip */
+  const moving = Math.hypot(tip[0] - T[0], tip[1] - T[1]) > 2, nNew = reduce ? 0 : moving ? 4 : tier ? 2 : 1;
+  for (let i = 0; i < nNew && psp.length < Q.parts; i++) {
+    const a = Math.random() * 6.283, s = (reduce ? .8 : moving ? 2.6 : 1.6) * (.3 + Math.random());
+    psp.push({x: T[0], y: T[1], vx: Math.cos(a) * s * 1.3, vy: Math.sin(a) * s - .4, life: 0, max: 30 * (.5 + Math.random()), w: .8 + Math.random() * 1.4});
+  }
+  for (let i = psp.length - 1; i >= 0; i--) {
+    const p = psp[i]; p.life += steps;
+    if (p.life > p.max) { psp.splice(i, 1); continue; }
+    p.x += p.vx * steps; p.y += p.vy * steps; p.vx *= .965; p.vy = p.vy * .965 + .03;
+    const q = 1 - p.life / p.max;
+    line(c, p.x, p.y, p.x - p.vx * 2.2, p.y - p.vy * 2.2, p.w * q + .3, `rgba(255,${120 + 120 * q | 0},${40 + 160 * q * q | 0},${q})`);
+  }
+  /* embers drifting up through the hero */
+  const hh = heroEl.offsetHeight, want = reduce ? 0 : tier ? 42 : 18;
+  while (embers.length < want) embers.push({x: Math.random() * PW, y: hh * (.3 + Math.random() * .7), v: .2 + Math.random() * .6, r: .6 + Math.random() * 1.8, ph: Math.random() * 6});
+  for (const e of embers) {
+    e.y -= e.v * steps * (reduce ? .3 : 1); e.x += Math.sin(time + e.ph) * .3;
+    if (e.y < -10) { e.y = hh + 10; e.x = Math.random() * PW; }
+    c.fillStyle = `rgba(255,${150 + e.r * 30 | 0},60,${.3 + .3 * Math.sin(time * 2 + e.ph)})`;
+    c.beginPath(); c.arc(e.x, e.y, e.r, 0, 6.283); c.fill();
+  }
+  const R = 58 * fl;
+  c.drawImage(blaze, T[0] - R, T[1] - R, R * 2, R * 2);
+  c.drawImage(blaze, T[0] - R * .3, T[1] - R * .3, R * .6, R * .6);
+  c.globalCompositeOperation = "source-over";
+}
+requestAnimationFrame(pframe);
+$("sprev").addEventListener("click", () => stepMainFree(-1));
+$("snext").addEventListener("click", () => stepMainFree(1));
+$("sdown").addEventListener("click", () => stepQuest(1));
+$("rup").addEventListener("click", () => stepQuest(-1));
+$("rdown").addEventListener("click", () => stepQuest(1));
+$("rback").addEventListener("click", () => pick("j:" + qa, go()));
+pv.addEventListener("click", e => { const s = e.target.closest("[data-down]"); if (s && GROUP[s.dataset.down]) { e.stopPropagation(); pick(GROUP[s.dataset.down][0].id, go()); } });
+addEventListener("keydown", e => {
+  if (view !== "posters" || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest("input"))) return;
+  const k = {ArrowRight: () => stepMain(1), ArrowLeft: () => stepMain(-1), ArrowDown: () => stepQuest(1), ArrowUp: () => stepQuest(-1), Home: () => pick(STOPS[0], go()), End: () => pick(STOPS[STOPS.length - 1], go()), Escape: () => qa && pick("j:" + qa, go())}[e.key];
+  if (k) { e.preventDefault(); k(); }
+});
+
+/* views, routed on the address's #name */
+function setView(v) {
+  view = v;
+  for (const id of ["posters", "browse", "about", "title"]) $(id).hidden = id !== v;
+  document.body.className = "v-" + v + (actor ? " act" : "");
+  stage.inert = v !== "timeline"; stage.scrollTop = stage.scrollLeft = 0;
+  document.title = {posters: "Posters · ", browse: "Browse · ", about: "About · "}[v] ? {posters: "Posters · ", browse: "Browse · ", about: "About · "}[v] + "MCU timeline" : "MCU timeline";
+  if (v !== "title") backView = v;
+  if (v === "timeline") { prevNow = performance.now(); lastDraw = 0; }
+  updateChrome();
+}
+function show(h) {
+  if (h.startsWith("t-") && byId[h.slice(2)]) { setView("title"); renderTitle(h.slice(2)); titleIn(vtOn); }
+  else if (h === "browse") { setView("browse"); renderBrowse(); gridIn(); }
+  else if (h.startsWith("actor-") && ACT[h.slice(6)]) { setView("browse"); setActor(h.slice(6)); gridIn(); $("browse").scrollTop = 0; }
+  else if (h === "posters") { setView("posters"); entering = true; try { pick(sel || curTitle || ((seen.size && nextUp()) || [...ORDER].reverse().find(d => lit[d.id] && !d.br) || ORDER.find(d => !d.br)).id, "auto"); } finally { entering = false; } }
+  else if (h === "about") { setView("about"); $("about").classList.add("viewin"); }
+  else setView("timeline");
+}
+let routed = false;
+function route() {
+  const h = location.hash.slice(1);
+  if (!routed) { routed = true; show(h); return; }
+  /* leaving a details page, the poster goes back to the card it came from */
+  const back = view === "title" ? curTitle : null, into = h.startsWith("t-") ? h.slice(2) : null;
+  change(() => {
+    show(h);
+    if (back && !into) { const t = tileFor(back); if (t) t.focus({preventScroll: true}); }
+  }, back ? bigPoster() : into ? tileFor(into) : null, into ? bigPoster : back ? () => tileFor(back) : null);
+}
+addEventListener("hashchange", route);
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-actor],[data-act]");
+  if (a) {
+    if (a.dataset.act === "see") { const f = ORDER.find(d => ACT[actor].ids.includes(d.id)); location.hash = "#timeline"; showAt(f); return; }
+    if (a.dataset.actor) { $("q").value = ""; if (location.hash === "#actor-" + a.dataset.actor) setActor(a.dataset.actor); else location.hash = "#actor-" + a.dataset.actor; }
+    else if (a.dataset.act === "clear") { setActor(null); if (location.hash.startsWith("#actor-")) location.hash = "#browse"; }
+    else actorStep(a.dataset.act === "next" ? 1 : -1);
+    return;
+  }
+  const t = e.target.closest("[data-go],[data-o],[data-f],[data-open],[data-seen],[data-show],[data-back],[data-pick],[data-clear]");
+  if (!t) return;
+  if (t.dataset.clear !== undefined) { for (const k in F) F[k] = "all"; $("q").value = ""; if (actor) { setActor(null); if (location.hash.startsWith("#actor-")) { history.replaceState(history.state, "", "#browse"); } } renderBrowse(); gridIn(); $("q").focus({preventScroll: true}); return; }
+  if (t.dataset.go) location.hash = "#" + t.dataset.go;
+  else if (t.dataset.o) setOrder(t.dataset.o);
+  else if (t.dataset.f) { F[t.dataset.f] = t.dataset.v; renderBrowse(); gridIn(); }
+  else if (t.dataset.open) openDetails(t.dataset.open, t.matches(".tile") ? t : view === "title" ? null : tileFor(t.dataset.open));
+  else if (t.dataset.pick) pick(t.dataset.pick, reduce ? "auto" : "smooth");
+  else if (t.dataset.seen) toggleSeen(t.dataset.seen, t);
+  else if (t.dataset.show) {
+    const d = byId[t.dataset.show];
+    location.hash = "#timeline";
+    goal = clampT(d.t + .5); start = performance.now() - 1e5; fling = 0;
+    if (Math.abs(cur - goal) > 2) { cur = goal - 1.5; syncLit(); }
+  }
+  else if (t.dataset.back !== undefined) closeTitle();
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && view === "title") closeTitle(); });
+/* "/" searches from anywhere */
+addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input")) return;
+  e.preventDefault(); const f = () => { $("browse").scrollTop = 0; $("q").focus(); $("q").select(); };
+  if (view === "browse") f(); else { location.hash = "#browse"; setTimeout(f, 120); }
+});
+/* animations on or off for this site, whatever the device asks for */
+function setMotion(on, quiet) {
+  if (!quiet) store.set("mcu-motion", on ? "on" : "off");
+  reduce = !on; document.documentElement.classList.toggle("calm", reduce);
+  document.querySelectorAll("[data-motion]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.motion === "on") === on ? "true" : "false"));
+}
+setMotion(!reduce, true);
+document.querySelectorAll("[data-motion]").forEach(b => b.addEventListener("click", () => setMotion(b.dataset.motion === "on")));
+/* keep a copy of the watched list */
+$("saveList").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({app: "mcu-timeline", watched: [...seen]}, null, 1)], {type: "application/json"}));
+  a.download = `mcu-watched-${TODAY}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+$("loadList").addEventListener("click", () => $("listFile").click());
+$("listFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const l = JSON.parse(await f.text()).watched.filter(id => byId[id] && !seen.has(id));
+    setSeen(l, true); toast(l.length ? `Added ${l.length} watched titles` : "Everything in that list is already ticked", l.length ? [["Undo", () => setSeen(l, false)]] : []);
+  } catch (err) { toast("That file is not a saved watched list"); }
+});
+
+/* export: every title as a table row */
+addEventListener("claude:export", e => e.detail.setRows("#grid", ORDER.map(d => ({
+  "#": String(d.pos), Title: fullTitle(d), Released: fmtDate(d.d), Section: SECS[d.sec],
+  "Side quest": d.q ? `Quest ${d.q}: ${QUESTS[d.q]}` : "", "MCU phase": phLabel(d),
+  Type: d.k, Length: fmtLen(d), "Directed by": d.dir || "", Starring: d.cast || "", Story: d.s,
+  "Watch order": String(d.wp), "Release order": String(d.rp), Watched: seen.has(d.id) ? "Yes" : "No",
+  "Connected to": d.ln.filter(l => byId[l]).map(l => fullTitle(byId[l])).join(", ")
+}))));
+
+function sizeTop() { document.documentElement.style.setProperty("--top", $("top").offsetHeight + "px"); }
+let rt;
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layout(); sizeTop(); }, 80); });
+layout(); sizeTop(); updateChrome(); route();
+requestAnimationFrame(frame);
+
+/* ---------------------------------------------------------------------------
+   Real posters and full cast lists from TMDB. The results ship in posters.js, so
+   nothing is looked up here. For titles added later, set window.TMDB_KEY before
+   this script on your own computer and the missing ones are fetched.
+   This product uses the TMDB API but is not endorsed or certified by TMDB.
+   --------------------------------------------------------------------------- */
+(() => {
+  const KEY = (window.TMDB_KEY || "").trim(), TOKEN = (window.TMDB_TOKEN || "").trim(), OVR = {
+    /* titles whose name alone finds the wrong show or film */
+    dd2: "tv/61889/2", dd3: "tv/61889/3", pun2: "tv/67178/2", run2: "tv/67466/2", run3: "tv/67466/3", cap44: "movie/106355", g3: "tv/3097", g22: "tv/72705/3",
+    ...(window.TMDB_IDS || {})};
+  const st = $("tmdbst");
+  const API = "https://api.themoviedb.org/3", IMG = "https://image.tmdb.org/t/p/", STORE = "mcu-tmdb-v1";
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) {}
+  /* posters.js holds the results for every title, so no key is needed */
+  cache = {...cache, ...(window.TMDB_DATA || {})};
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(cache)); } catch (e) {} };
+  let stopped = false;
+  async function get(path, params = {}) {
+    const u = new URL(API + path);
+    if (KEY && !TOKEN) u.searchParams.set("api_key", KEY);
+    for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) u.searchParams.set(k, v);
+    const r = await fetch(u, TOKEN ? {headers: {Authorization: "Bearer " + TOKEN, accept: "application/json"}} : {});
+    if (r.status === 401) { stopped = true; throw new Error("TMDB refused the key"); }
+    if (r.status === 429) { await new Promise(s => setTimeout(s, 1500)); return get(path, params); }
+    if (!r.ok) throw new Error("TMDB " + r.status);
+    return r.json();
+  }
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const seasonOf = d => { const m = /Season (\d+)/.exec(d.sub || "") || /^S(\d+)/.exec(d.sub || "") || /Season (\d+)/.exec(d.ep || ""); return m ? +m[1] : 0; };
+  const movieFirst = d => ["Film", "One-Shot", "Special"].includes(d.k) || /Spider-Verse/.test(d.ti);
+  function best(list, names) {
+    const want = names.map(norm);
+    return list.find(r => want.includes(norm(r.title || r.name))) || list[0];
+  }
+  /* find the TMDB entry for a title: "movie/123", or "tv/456" with a season */
+  async function find(d) {
+    if (OVR[d.id]) { const [kind, id, se] = OVR[d.id].split("/"); return {kind, id: +id, season: se ? +se : seasonOf(d)}; }
+    const year = d.d.slice(0, 4), season = seasonOf(d);
+    const names = d.k === "One-Shot" ? ["Marvel One-Shot: " + d.ti, d.ti] : [d.ti];
+    const tries = movieFirst(d) ? ["movie", "tv"] : ["tv", "movie"];
+    for (const kind of tries) for (const q of names) for (const withYear of [true, false]) {
+      if (kind === "tv" && withYear && season > 1) continue;
+      const res = await get(`/search/${kind}`, {query: q, [kind === "movie" ? "year" : "first_air_date_year"]: withYear ? year : ""});
+      if (res.results && res.results.length) { const r = best(res.results, names); return {kind, id: r.id, season: kind === "tv" ? season : 0}; }
+    }
+    return null;
+  }
+  async function lookup(d) {
+    const f = await find(d);
+    if (!f) return {miss: 1, at: Date.now()};
+    const base = await get(`/${f.kind}/${f.id}`);
+    let poster = base.poster_path, cast = [];
+    if (f.kind === "tv" && f.season) {
+      try { const s = await get(`/tv/${f.id}/season/${f.season}`); poster = s.poster_path || poster; } catch (e) {}
+      try { const c = await get(`/tv/${f.id}/season/${f.season}/aggregate_credits`); cast = c.cast || []; } catch (e) {}
+    } else {
+      try { const c = await get(f.kind === "tv" ? `/tv/${f.id}/aggregate_credits` : `/movie/${f.id}/credits`); cast = c.cast || []; } catch (e) {}
+    }
+    return {t: `${f.kind}/${f.id}${f.season ? "/" + f.season : ""}`, p: poster || "", b: base.backdrop_path || "", c: cast.slice(0, 20).map(x => x.name).filter(Boolean)};
+  }
+  /* show the images: one stylesheet rule per title covers every card of it */
+  const css = document.createElement("style"); document.head.appendChild(css);
+  const q = s => String(s).replace(/["\\\n]/g, "");
+  function paint(d, r) {
+    if (r.p) {
+      d.poster_url = IMG + "w342" + r.p;
+      css.sheet.insertRule(`:is([data-id="${d.id}"],[data-pick="${d.id}"],[data-open="${d.id}"]).near .art{background-image:url("${q(d.poster_url)}"),linear-gradient(165deg,var(--c1),var(--c2));background-size:cover;background-position:center}`, css.sheet.cssRules.length);
+      css.sheet.insertRule(`.gcard[data-open="${d.id}"] .t,.sc[data-pick="${d.id}"] :is(.t,.ring){display:none}`, css.sheet.cssRules.length);
+    }
+    d.tcast = r.c || [];
+    if (r.b) d.backdrop_url = IMG + "w1280" + r.b;
+    /* the full cast for actor search */
+    for (const n of r.c || []) { const k = slug(n); const a = ACT[k] = ACT[k] || {name: n, ids: []}; if (!a.ids.includes(d.id)) a.ids.push(d.id); }
+    if (view === "posters" && sel === d.id) dressHero(d);
+    if (view === "title" && curTitle === d.id) dressTitle(d);
+  }
+  function dressHero(d) {
+    const hp = $("hposter"), hb = $("hbg");
+    hp.classList.toggle("pimg", !!d.poster_url); hp.style.backgroundImage = d.poster_url ? `url("${q(d.poster_url)}")` : "";
+    hb.style.backgroundImage = d.backdrop_url ? `url("${q(d.backdrop_url)}"),linear-gradient(120deg,var(--c1),var(--c2))` : "";
+  }
+  function dressTitle(d) {
+    const bd = $("tband"); if (bd && d.backdrop_url) { const im = new Image(); im.onload = () => { bd.style.backgroundImage = `url("${q(d.backdrop_url)}")`; bd.classList.add("on"); }; im.src = d.backdrop_url; }
+    const p = $("title").querySelector(".poster"); if (!p) return;
+    p.classList.toggle("pimg", !!d.poster_url); p.style.backgroundImage = d.poster_url ? `url("${q(d.poster_url)}")` : "";
+  }
+  const rh = renderHero; renderHero = d => { rh(d); dressHero(d); };
+  const rj = renderJunction; renderJunction = a => { rj(a); const hp = $("hposter"), hb = $("hbg"); hp.classList.remove("pimg"); hp.style.backgroundImage = ""; hb.style.backgroundImage = ""; };
+  const rt = renderTitle; renderTitle = (id, k) => { rt(id, k); dressTitle(byId[id]); };
+  /* work through every title, a few at a time, saved titles first */
+  /* a cached match is out of date when its id has since been set by hand. A title
+     that was not found is tried again after a week */
+  const good = d => { const c = cache[d.id]; return c && !(OVR[d.id] && c.t !== OVR[d.id]) && (!c.miss || (c.at && Date.now() - c.at < 6048e5)); };
+  const todo = KEY || TOKEN ? [...ORDER].filter(d => !good(d)) : [];
+  for (const d of DATA) if (good(d) && !cache[d.id].miss) paint(d, cache[d.id]);
+  if (sel && byId[sel]) dressHero(byId[sel]);
+  let done = DATA.length - todo.length, missed = DATA.filter(d => good(d) ? cache[d.id].miss : !KEY && !TOKEN).length;
+  /* a link to an actor only known from the full cast */
+  const late = () => { const h = location.hash.slice(1); if (h.startsWith("actor-") && !actor && ACT[h.slice(6)]) show(h); };
+  late();
+  const showSt = () => { if (st) st.textContent = stopped ? "TMDB refused the key. Check it in config.js." : done < DATA.length ? `Loading posters from TMDB: ${done} of ${DATA.length}` : `Posters from TMDB: ${DATA.length - missed} of ${DATA.length} found.`; };
+  showSt();
+  async function worker() {
+    while (todo.length && !stopped) {
+      const d = todo.shift();
+      try { const r = await lookup(d); cache[d.id] = r; if (r.miss) missed++; else paint(d, r); save(); }
+      catch (e) { if (stopped) break; missed++; }
+      done++; showSt();
+    }
+    if (!todo.length || stopped) { showSt(); if (actor) applyActor(); late(); }
+  }
+  for (let i = 0; i < 4; i++) worker();
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
