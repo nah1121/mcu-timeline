@@ -541,7 +541,7 @@ body.v-posters.act #toast{top:calc(var(--top) + 72px)}
     <p>Ticks are saved in this browser on this device only. Progress is weighted by watch time, like your tracker. Up next is the first main title you have not watched after the furthest one you have. Save a copy of your list to move it to another device.</p>
     <div class="files"><button type="button" id="saveList">Save my list</button><button type="button" id="loadList">Load a list</button><input id="listFile" type="file" accept="application/json,.json" hidden></div>
     <h2 class="sub">Posters</h2>
-    <p>Posters, backdrops and full cast lists come from TMDB.</p>
+    <p>Posters, backdrops, full cast lists and upcoming release dates come from TMDB and are refreshed daily.</p>
     <p class="tmdb" id="tmdbst"></p>
     <p class="tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="https://www.themoviedb.org/" style="color:#ffb347">themoviedb.org</a></p>
   </div>
@@ -767,6 +767,13 @@ DATA.forEach((d, i) => {
   let h = 0; for (const c of d.id + d.ti) h = (h * 31 + c.charCodeAt(0)) % 360;
   d.c1 = `hsl(${h} 55% 22%)`; d.c2 = `hsl(${(h + 48) % 360} 62% 40%)`;
 });
+/* posters.js is refreshed every day: titles that were still to come when this
+   list was written follow TMDB's date, and missing runtimes are filled in */
+for (const d of DATA) {
+  const t = (window.TMDB_DATA || {})[d.id]; if (!t) continue;
+  if (t.d && d.d > "2026-12-22") d.d = t.d;
+  if (t.r && !d.rt) d.rt = t.r;
+}
 const store = {
   get(k, f) { try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch (e) { return f; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
