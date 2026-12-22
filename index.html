@@ -156,7 +156,7 @@ body:not(.v-timeline) .hud{display:none}
 .spark{position:fixed;z-index:20;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;background:#ffe0a0;box-shadow:0 0 8px 2px #ff7a18}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .hposter{transition:transform .25s ease;transform-style:preserve-3d}
-.hposter.swap{animation:posterin .6s cubic-bezier(.2,1,.3,1)}
+.hposter.swap{animation:posterin .55s cubic-bezier(.2,1,.3,1)}
 @keyframes pop{from{opacity:0;transform:translateY(20px) scale(.9)}}
 .hmeta{color:#ffd7a8;font-size:15px;margin:0 0 6px}
 .hero h1{font:600 clamp(28px,min(7vw,7.5vh),64px)/1.02 Oswald,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
@@ -233,11 +233,11 @@ body:not(.v-timeline) .hud{display:none}
 .hin{transition:padding .45s cubic-bezier(.2,1,.3,1)}
 :root.calm{.pv::before{display:none}.pv.inq .rsi{animation:none}.jn b{animation:none}.hin{transition:none}}
 /* focus transition in the posters view: the old title blurs away as the new one sharpens */
-@keyframes focusin{from{opacity:0;filter:blur(10px);transform:translateY(6px) scale(1.03)}to{opacity:1;filter:none;transform:none}}
-@keyframes posterin{from{opacity:0;filter:blur(12px);transform:scale(1.07)}}
-.ghost{pointer-events:none;z-index:2;animation:ghostout .45s ease forwards}
+@keyframes focusin{from{opacity:0;transform:translateX(calc(var(--dir,1) * 34px))}to{opacity:1;transform:none}}
+@keyframes posterin{from{opacity:0;transform:translateX(calc(var(--dir,1) * 60px)) scale(.94)}}
+.ghost{pointer-events:none;z-index:2;will-change:transform,opacity;animation:ghostout .3s ease forwards}
 .hbg.ghost{z-index:0;animation:bgout .6s ease forwards}
-@keyframes ghostout{to{opacity:0;filter:blur(8px);transform:scale(.97)}}
+@keyframes ghostout{to{opacity:0;transform:translateX(calc(var(--dir,1) * -34px))}}
 @keyframes bgout{to{opacity:0}}
 :root[data-q="0"] .ghost{animation-name:bgout}
 :root[data-q="0"] .htxt.swap>*{animation-name:rise}
@@ -1576,11 +1576,25 @@ function renderJunction(a) {
   swapIn();
 }
 let picking = false;
+/* the strip and the rail glide with the same easing as the rest of the site. A new
+   press while it is moving carries on from where it is, so quick presses flow */
+const glides = new Map();
+function stopGlide(sc) { const g = glides.get(sc); if (!g) return; cancelAnimationFrame(g.raf); glides.delete(sc); sc.style.scrollSnapType = ""; picking = false; }
 function center(sc, it, how, vert) {
-  picking = true;
-  if (vert) { const top = it.offsetTop + it.offsetHeight / 2 - sc.clientHeight / 2; sc.scrollTo ? sc.scrollTo({top, behavior: how}) : sc.scrollTop = top; }
-  else { const left = it.offsetLeft + it.offsetWidth / 2 - sc.clientWidth / 2; sc.scrollTo ? sc.scrollTo({left, behavior: how}) : sc.scrollLeft = left; }
-  clearTimeout(center.t); center.t = setTimeout(() => picking = false, how === "smooth" ? 500 : 50);
+  const prop = vert ? "scrollTop" : "scrollLeft", max = vert ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth;
+  const to = Math.max(0, Math.min(max, vert ? it.offsetTop + it.offsetHeight / 2 - sc.clientHeight / 2 : it.offsetLeft + it.offsetWidth / 2 - sc.clientWidth / 2));
+  stopGlide(sc); picking = true; clearTimeout(center.t);
+  const free = () => { center.t = setTimeout(() => picking = false, 60); };
+  if (how !== "smooth") { sc[prop] = to; free(); return; }
+  const from = sc[prop], t0 = performance.now(), ms = 520, g = {raf: 0};
+  sc.style.scrollSnapType = "none"; glides.set(sc, g);
+  const tick = now => {
+    const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 4);
+    sc[prop] = from + (to - from) * e;
+    if (k < 1) g.raf = requestAnimationFrame(tick);
+    else { glides.delete(sc); sc.style.scrollSnapType = ""; free(); }
+  };
+  g.raf = requestAnimationFrame(tick);
 }
 const nextMain = a => MAINS[MAINS.findIndex(d => d.id === a) + 1];
 /* where the side quest rejoins the main line */
@@ -1609,8 +1623,9 @@ function fitRail() {
   const p = Math.max(8, rscroll.clientHeight / 2 - it.offsetHeight / 2);
   rtrack.style.paddingTop = rtrack.style.paddingBottom = p + "px";
 }
+let heroT = 0, heroAt = 0, pickAt = -1e9, onStripLast = null;
 function pick(id, how) {
-  clearTimeout(pendingMainT); pendingMain = null; clearTimeout(strip.st);
+  clearTimeout(strip.st);
   const act = document.activeElement, held = pv.contains(act) && act !== document.body, inList = held && !!act.closest("#track,#rtrack");
   /* side-quest stops differ between the two orders: go to the title it hung from */
   if (stripMade !== mode) { const first = !stripMade; makeStrip(); if (!first && isJ(id)) id = jAnchor(id); }
@@ -1625,7 +1640,13 @@ function pick(id, how) {
   const onStrip = a ? "j:" + a : id;
   for (const b of track.querySelectorAll("[data-pick]")) b.setAttribute("aria-selected", b.dataset.pick === onStrip ? "true" : "false");
   for (const b of rtrack.querySelectorAll("[data-pick]")) b.setAttribute("aria-selected", a && b.dataset.pick === id && !b.closest(".rend") ? "true" : "false");
-  j ? renderJunction(jAnchor(id)) : renderHero(d);
+  const now = performance.now(), i0 = STOPS.indexOf(onStripLast), i1 = STOPS.indexOf(onStrip);
+  if (i0 >= 0 && i1 >= 0 && i0 !== i1) pv.style.setProperty("--dir", i1 > i0 ? 1 : -1);
+  onStripLast = onStrip;
+  const paint = () => { heroAt = performance.now(); isJ(sel) ? renderJunction(jAnchor(sel)) : renderHero(byId[sel]); };
+  clearTimeout(heroT);
+  if (entering || reduce || now - pickAt > 230 || now - heroAt > 420) paint(); else heroT = setTimeout(() => { if (view === "posters") paint(); }, 150);
+  pickAt = now;
   /* keep the main strip on the side-quest stop while you are down the branch */
   const stripId = a ? "j:" + a : id, mb = track.querySelector(`[data-pick="${stripId}"]`);
   if (mb && (how || a)) center(strip, mb.parentElement, how || "auto");
@@ -1641,12 +1662,12 @@ function pick(id, how) {
 const fetched = new Set();
 function ahead(id) {
   const l = qa ? GROUP[qa].map(d => d.id) : STOPS.filter(x => !isJ(x)), i = l.indexOf(id);
-  for (const n of [l[i + 1], l[i - 1]]) { const d = n && byId[n], u = d && d.backdrop_url; if (u && !fetched.has(u)) { fetched.add(u); const im = new Image(); im.src = u; im.decode && im.decode().catch(() => {}); } }
+  for (const n of [l[i + 1], l[i - 1], l[i + 2]]) { const d = n && byId[n], u = d && d.backdrop_url; if (u && !fetched.has(u)) { fetched.add(u); const im = new Image(); im.src = u; im.decode && im.decode().catch(() => {}); } }
 }
 const go = how => reduce ? "auto" : how || "smooth";
 /* left and right move along the main line, stopping at each side quest */
 function stepMain(dir) {
-  const base = qa ? "j:" + qa : (pendingMain ?? sel), i = STOPS.indexOf(base);
+  const base = qa ? "j:" + qa : sel, i = STOPS.indexOf(base);
   if (qa && dir < 0) return pick(base, go());
   const n = STOPS[Math.max(0, Math.min(STOPS.length - 1, i + dir))]; if (n) pick(n, go());
 }
@@ -1662,22 +1683,6 @@ function stepQuest(dir) {
   if (i + dir < 0) return pick("j:" + qa, go());
   if (i + dir >= g.length) { const n = rejoin(qa); if (n) pick(n.id, go()); return; }
   pick(g[i + dir].id, go());
-}
-/* the Next/Previous arrows: scroll to the next stop freely, like a swipe, and
-   only commit the focus (big poster/background swap) once it settles there -
-   same feel as dragging, instead of jump-cutting the focus on every press */
-let pendingMain = null, pendingMainT;
-function stepMainFree(dir) {
-  const base = qa ? "j:" + qa : (pendingMain ?? sel), i = STOPS.indexOf(base);
-  if (qa && dir < 0) { pendingMain = null; pick(base, go()); return; }
-  const n = STOPS[Math.max(0, Math.min(STOPS.length - 1, i + dir))];
-  if (!n) return;
-  const node = track.querySelector(`[data-pick="${n}"]`);
-  if (!node) { pick(n, go()); return; }
-  clearTimeout(strip.st); pendingMain = n;
-  center(strip, node.parentElement, "smooth");
-  clearTimeout(pendingMainT);
-  pendingMainT = setTimeout(() => { pick(n, undefined); pendingMain = null; }, 520);
 }
 /* snapping: the card nearest the middle of a scroller becomes the pick */
 function nearest(sc, vert) {
@@ -1699,7 +1704,7 @@ for (const [sc, vert] of [[strip, false], [rscroll, true]]) {
   /* drag with a mouse, like a phone swipe */
   let drag = null;
   sc.addEventListener("pointerdown", e => {
-    sc.dragged = false;
+    sc.dragged = false; stopGlide(sc);
     if (!vert && qa) return;
     if (e.pointerType !== "mouse" || e.button) return;
     drag = {p: vert ? e.clientY : e.clientX, l: vert ? sc.scrollTop : sc.scrollLeft, moved: false};
@@ -1945,8 +1950,8 @@ function pframe(now) {
   c.globalCompositeOperation = "source-over";
 }
 requestAnimationFrame(pframe);
-$("sprev").addEventListener("click", () => stepMainFree(-1));
-$("snext").addEventListener("click", () => stepMainFree(1));
+$("sprev").addEventListener("click", () => stepMain(-1));
+$("snext").addEventListener("click", () => stepMain(1));
 $("sdown").addEventListener("click", () => stepQuest(1));
 $("rup").addEventListener("click", () => stepQuest(-1));
 $("rdown").addEventListener("click", () => stepQuest(1));
