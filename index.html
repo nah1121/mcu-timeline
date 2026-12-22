@@ -364,6 +364,11 @@ body.v-browse .abar{display:none}
 .sc.seen .art{filter:brightness(.5) saturate(.7)}
 .sc.seen[aria-selected=true] .art{filter:none}
 .pv.inq .dock .dnav{visibility:hidden}
+/* Next never moves: at a side quest the way down appears above it, clear of
+   anyone clicking straight through */
+.nx{position:relative;flex:none;display:flex}
+#sdown{position:absolute;left:0;bottom:calc(100% + 12px)}
+#sdown:not([hidden]){animation:rise .35s cubic-bezier(.2,.8,.2,1)}
 .pv.inq .strip{overflow-x:hidden}
 @media(pointer:coarse){.rail .dnav{width:44px;height:44px}.rbtn{min-height:44px}}
 .pre .links.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
@@ -480,8 +485,8 @@ body.v-posters.act #toast{top:calc(var(--top) + 72px)}
   <div class="dock">
     <button class="dnav" id="sprev" type="button" aria-label="Previous title">‹</button>
     <div class="strip" id="strip"><div class="track" id="track" role="listbox" aria-label="Titles"></div></div>
-    <button class="dnav" id="snext" type="button" aria-label="Next title">›</button>
-    <button class="dnav" id="sdown" type="button" aria-label="Explore the side quest" hidden>⌄</button>
+    <div class="nx"><button class="dnav" id="snext" type="button" aria-label="Next title">›</button>
+    <button class="dnav" id="sdown" type="button" aria-label="Explore the side quest" title="Explore the side quest" hidden>⌄</button></div>
   </div>
   <div class="rail" id="rail" role="group" aria-label="Side quest">
     <p class="sr" id="rq"></p><p class="sr" id="ra"></p>
@@ -2010,6 +2015,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.o) setOrder(t.dataset.o);
   else if (t.dataset.f) { F[t.dataset.f] = t.dataset.v; renderBrowse(); gridIn(); }
   else if (t.dataset.open) openDetails(t.dataset.open, t.matches(".tile") ? t : view === "title" ? null : tileFor(t.dataset.open));
+  else if (t.dataset.pick && t.dataset.pick === sel && isJ(sel) && GROUP[jAnchor(sel)]) pick(GROUP[jAnchor(sel)][0].id, go());
   else if (t.dataset.pick) pick(t.dataset.pick, reduce ? "auto" : "smooth");
   else if (t.dataset.seen) toggleSeen(t.dataset.seen, t);
   else if (t.dataset.show) {
